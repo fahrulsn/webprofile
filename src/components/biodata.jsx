@@ -87,7 +87,8 @@ const Biodata = () => {
       <h1>{data.name}</h1>
 
       <h3>
-        <span>{data.role1}</span> <span>{data.role2}</span>
+        <span>{data.role || data.role1}</span>
+        {data.role2 && <> <span>{data.role2}</span></>}
       </h3>
 
       <p>{data.desc}</p>

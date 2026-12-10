@@ -2,11 +2,29 @@ export const myData = {
   biodata: [
     {
       name: "Fahrul Setiawan",
-      role1: "Graphic Designer",
-      role2: "Web Developer",
-      desc: "I design web-based products and digital experiences with a focus on accessibility and simplicity.",
+      role: "IT Generalist",
+      desc: "Connecting IT operations, cloud systems, visual design, and web development into reliable digital solutions.",
     },
   ],
+  about: {
+    paragraphs: [
+      {
+        before:
+          "My journey in technology began in 2018 as an IT Support Staff—handling OS and software deployments, hardware and network troubleshooting, cloud signage monitoring, and marketing media. That hands-on foundation taught me how infrastructure, tooling, and user-facing design connect.",
+      },
+      {
+        before:
+          "In 2019, building a static website for company operations sparked my transition into software and web engineering. While pursuing a Computer Science degree, I deepened my cloud architecture skills through ",
+        highlight: "Bangkit Academy",
+        after:
+          " and later built interactive canvas experiences as a Low-Code Developer Intern at Spheeres.",
+      },
+      {
+        before:
+          "Today, as an IT Generalist, I bridge troubleshooting, cloud systems, UI/UX craft, and web engineering to ship practical, maintainable solutions. Outside of work, I play badminton and spend time with my cats.",
+      },
+    ],
+  },
   exper: [
     {
       year: "Jan - Jul 2024",
@@ -19,7 +37,7 @@ export const myData = {
       year: "Feb - Jul 2023",
       pos: "Cloud Computing Cohort",
       comp: "Bangkit Academy",
-      skills: ["Google Cloud", "JavaScript", "Node,js", "Hapi", "Docker"],
+      skills: ["Google Cloud", "JavaScript", "Node.js", "Hapi", "Docker"],
       desc: "Learning technical aspects of cloud computing and GCP and soft skills such as critical thinking, project management, and time management. Collaborating on a team project to create a useful product for the community.",
     },
     {
@@ -72,7 +90,7 @@ export const myData = {
         "JavaScript",
         "Docker",
       ],
-      desc: "Sortify is a image waste detection app to detect user's type of waste. It can detect type of waste to distinguish different kind of waste and identify recyable waste also with voice assist feature for disabilities.",
+      desc: "Sortify is an image waste detection app to detect user's type of waste. It can detect type of waste to distinguish different kinds of waste and identify recyclable waste also with voice assist feature for disabilities.",
     },
   ],
 };
