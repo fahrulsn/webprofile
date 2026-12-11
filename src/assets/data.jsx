@@ -27,6 +27,13 @@ export const myData = {
   },
   exper: [
     {
+      year: "Oct 2024 - Present",
+      pos: "Junior Programmer",
+      comp: "PT. VPoint Media Solusindo",
+      skills: ["Android Development", "Visual Basic .NET (VB.NET)"],
+      desc: "Developing and maintaining Android and VB.NET applications for retail and business operations.",
+    },
+    {
       year: "Jan - Jul 2024",
       pos: "Low-Code Developer Intern",
       comp: "Spheeres",
