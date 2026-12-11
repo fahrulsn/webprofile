@@ -1,36 +1,77 @@
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+  --night: #080d12;
+  --panel: #0c141a;
+  --panel-soft: #0f191f;
+  --stroke: rgba(157, 178, 183, 0.13);
+  --stroke-strong: rgba(157, 178, 183, 0.24);
+  --text: #dbe5e4;
+  --muted: #819099;
+  --dim: #64767f;
+  --lime: #b5ed68;
+  --teal: #55c6b1;
+  --amber: #e6b660;
+  --red: #fa776e;
+  --serif: "Iowan Old Style", "Newsreader", "Palatino Linotype", Georgia, serif;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --sans: "Inter", "Segoe UI", Arial, sans-serif;
 
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #000314;
-
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text);
+  background-color: var(--night);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  -webkit-text-size-adjust: 100%;
 }
 
-* {
-  padding: 0;
-  margin: 0;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  outline: 0;
-  border: none;
-  /* border: 1px solid red; */
-  text-decoration: none;
+  margin: 0;
+  padding: 0;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
+body {
+  background: var(--night);
+  color: var(--text);
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: var(--sans);
+  line-height: 1.5;
+}
+
 a {
   color: inherit;
   text-decoration: none;
-  margin: 0;
-  padding: 0;
 }
-a:visited {
+
+button,
+input,
+select {
+  font: inherit;
   color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #ffffff;
+  background: rgba(181, 237, 104, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

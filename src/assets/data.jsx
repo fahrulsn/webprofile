@@ -1,16 +1,52 @@
 export const myData = {
+  navigation: [
+    { index: "01", label: "About", href: "#about" },
+    { index: "02", label: "Experience", href: "#experience" },
+    { index: "03", label: "Projects", href: "#projects" },
+    { index: "04", label: "Contact", href: "#contact" },
+  ],
   biodata: [
     {
+      brand: "FAHRUL SETIAWAN",
+      brandSub: "PORTFOLIO DESK · WIB",
       name: "Fahrul Setiawan",
       role: "IT Generalist",
+      headlinePrefix: "Connecting ",
+      headlineAccent: "systems",
+      headlineSuffix: ", design, and code.",
       desc: "Connecting IT operations, cloud systems, visual design, and web development into reliable digital solutions.",
+      location: "Surabaya, East Java, Indonesia",
+      currentRole: "Junior Programmer",
+      currentCompany: "PT. VPoint Media Solusindo",
+      currentPeriod: "Oct 2024 – Present · Full-time",
+      currentMode: "On-site · Android & VB.NET",
+      resumeUrl: "/docs/resume.pdf",
+    },
+  ],
+  telemetry: [
+    {
+      label: "EXPERIENCE SPAN",
+      value: "2018 – Present",
+      sub: "5 roles across IT, design & dev",
+    },
+    {
+      label: "PRIMARY STACK",
+      value: "Android · VB.NET",
+      sub: "Retail & business applications",
+    },
+    {
+      label: "AVAILABILITY",
+      value: "Open to Connect",
+      sub: "Surabaya, ID · UTC+7 (WIB)",
+      accent: true,
     },
   ],
   about: {
+    chapters: ["01 // 2018", "02 // 2019–2024", "03 // PRESENT"],
     paragraphs: [
       {
         before:
-          "My journey in technology began in 2018 as an IT Support Staff—handling OS and software deployments, hardware and network troubleshooting, cloud signage monitoring, and marketing media. That hands-on foundation taught me how infrastructure, tooling, and user-facing design connect.",
+          "My journey in technology began in 2018 as an IT Support Staff, handling OS and software deployments, hardware and network troubleshooting, cloud signage monitoring, and marketing media. That hands-on foundation taught me how infrastructure, tooling, and user-facing design connect.",
       },
       {
         before:
@@ -24,12 +60,32 @@ export const myData = {
           "Today, as an IT Generalist, I bridge troubleshooting, cloud systems, UI/UX craft, and web engineering to ship practical, maintainable solutions. Outside of work, I play badminton and spend time with my cats.",
       },
     ],
+    capabilities: [
+      { domain: "Mobile", focus: "Android Development", active: true },
+      { domain: "Desktop / ERP", focus: "Visual Basic .NET (VB.NET)", active: true },
+      { domain: "Cloud & Web", focus: "GCP · React · Node.js · Docker", active: false },
+      { domain: "Visual & Media", focus: "UI/UX · Corel Draw · Photoshop", active: false },
+    ],
+    coreChips: [
+      { name: "Android", level: "Active", hot: true },
+      { name: "VB.NET", level: "Active", hot: true },
+      { name: "React", level: "Web", hot: false },
+      { name: "GCP", level: "Cloud", hot: false },
+      { name: "Node.js", level: "API", hot: false },
+      { name: "Docker", level: "Ops", hot: false },
+      { name: "Konva.js", level: "Canvas", hot: false },
+      { name: "JavaScript", level: "Core", hot: false },
+      { name: "UI / UX", level: "Design", hot: false },
+    ],
   },
   exper: [
     {
       year: "Oct 2024 - Present",
       pos: "Junior Programmer",
       comp: "PT. VPoint Media Solusindo",
+      category: "Engineering",
+      status: "ACTIVE",
+      location: "Surabaya · Full-time · On-site",
       skills: ["Android Development", "Visual Basic .NET (VB.NET)"],
       desc: "Developing and maintaining Android and VB.NET applications for retail and business operations.",
     },
@@ -37,6 +93,9 @@ export const myData = {
       year: "Jan - Jul 2024",
       pos: "Low-Code Developer Intern",
       comp: "Spheeres",
+      category: "Engineering",
+      status: "COMPLETED",
+      location: "Internship",
       skills: ["Konva.js"],
       desc: "Developed the front-end application for Spheres Low Code using Konva.js.",
     },
@@ -44,6 +103,9 @@ export const myData = {
       year: "Feb - Jul 2023",
       pos: "Cloud Computing Cohort",
       comp: "Bangkit Academy",
+      category: "Cloud & IT",
+      status: "COMPLETED",
+      location: "Cohort Program",
       skills: ["Google Cloud", "JavaScript", "Node.js", "Hapi", "Docker"],
       desc: "Learning technical aspects of cloud computing and GCP and soft skills such as critical thinking, project management, and time management. Collaborating on a team project to create a useful product for the community.",
     },
@@ -51,6 +113,9 @@ export const myData = {
       year: "2020 - 2023",
       pos: "Admin Design Staff",
       comp: "Golden Nusantara",
+      category: "IT & Design",
+      status: "COMPLETED",
+      location: "Operations & Design",
       skills: ["Corel Draw", "Photoshop"],
       desc: "Providing custom design solutions based on client requests and redesigning client-provided designs for production purposes. Managing warehouse stock administration and handling monthly tax input and reporting.",
     },
@@ -58,6 +123,9 @@ export const myData = {
       year: "2018 - 2020",
       pos: "IT Support Staff",
       comp: "SinarOzora Lestari",
+      category: "Cloud & IT",
+      status: "COMPLETED",
+      location: "IT Operations",
       skills: [
         "HTML",
         "CSS",
@@ -72,6 +140,7 @@ export const myData = {
   projects: [
     {
       title: "aisa",
+      category: "NLP · DISCORD BOT",
       img: "/img/aisa.jpg",
       link: "https://aisa-three.vercel.app/",
       github: "https://github.com/fahrulsn/aisa-bot",
@@ -87,6 +156,7 @@ export const myData = {
     },
     {
       title: "Sortify App",
+      category: "ML · ANDROID + CLOUD",
       img: "/img/sortify.jpg",
       link: "https://sortify-web.vercel.app/",
       github: "https://github.com/Sortify-Capstone/Sortify",
@@ -98,6 +168,26 @@ export const myData = {
         "Docker",
       ],
       desc: "Sortify is an image waste detection app to detect user's type of waste. It can detect type of waste to distinguish different kinds of waste and identify recyclable waste also with voice assist feature for disabilities.",
+    },
+  ],
+  socials: [
+    {
+      key: "linkedin",
+      label: "LinkedIn",
+      handle: "fahrul-sn",
+      url: "https://www.linkedin.com/in/fahrul-sn/",
+    },
+    {
+      key: "github",
+      label: "GitHub",
+      handle: "fahrulsn",
+      url: "https://github.com/fahrulsn",
+    },
+    {
+      key: "instagram",
+      label: "Instagram",
+      handle: "fahrul.sn",
+      url: "https://www.instagram.com/fahrul.sn/",
     },
   ],
 };

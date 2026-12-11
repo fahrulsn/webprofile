@@ -1,169 +1,276 @@
-/* eslint-disable react/no-unescaped-entities */
 import styled from "styled-components";
 import { myData } from "../assets/data";
 import { Reveal } from "../utils/Reveal";
 import IconGithub from "../assets/icons/github";
 
-const ProjWrapper = styled.div`
-  margin: 2rem 0;
+const Section = styled.section`
+  margin-bottom: 38px;
+`;
+
+const SectionHeading = styled.div`
   display: flex;
-  flex-direction: column;
-  font-size: 0.9rem;
-  /* pointer-events: none; */
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+`;
+
+const HeadingLeft = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+`;
+
+const SectionIndex = styled.span`
+  border-right: 1px solid var(--stroke-strong);
+  color: var(--lime);
+  font: 14px var(--mono);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+`;
+
+const Eyebrow = styled.div`
+  color: rgb(140, 156, 160);
+  font: 11px var(--mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+`;
+
+const Title = styled.h2`
+  color: rgb(220, 228, 225);
+  margin-top: 3px;
+  font: 400 22px var(--serif);
+`;
+
+const Meta = styled.span`
+  font: 12px var(--mono);
+  color: rgb(126, 142, 148);
+`;
+
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  .onHover {
+    transition: opacity 0.25s ease;
+  }
 
   &:hover .onHover:not(:hover) {
-    opacity: 0.3;
+    opacity: 0.38;
   }
-  @media (max-width: 768px) {
-    margin: 0;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+
     &:hover .onHover:not(:hover) {
       opacity: 1;
     }
   }
 `;
-const Project = styled.div`
-  margin: 1rem 0;
-  display: flex;
-  padding: 1rem;
-  border-radius: 0.5rem;
-  transition: 0.5s ease;
-  font-size: 0.9rem;
-  &:hover {
-    background-color: rgba(63, 69, 103, 0.3);
-    box-shadow: 0px 0px 2rem rgba(63, 69, 103, 0.2);
-    backdrop-filter: blur(2px);
-  }
-  &:hover h3 {
-    color: rgb(61, 255, 174);
-  }
-  h3:hover {
-    text-decoration: underline;
-  }
-  @media (max-width: 768px) {
-    margin: 1rem 0;
-    flex-direction: column;
-    row-gap: 0.6rem;
-    background-color: rgba(63, 69, 103, 0.3);
-    box-shadow: 0px 0px 2rem rgba(63, 69, 103, 0.2);
-  }
-`;
 
-const ProjImg = styled.div`
-  width: 25%;
-  img {
-    width: 90%;
-    border-radius: 10px;
-  }
-  @media (max-width: 768px) {
-    width: 100%;
-    img {
-      width: 100%;
-    }
-  }
-`;
-
-const ProjInfo = styled.div`
-  width: 75%;
+const Card = styled.article`
+  height: 100%;
+  border: 1px solid var(--stroke);
+  background: rgba(12, 20, 26, 0.88);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
-  row-gap: 0.6rem;
-  p {
-    font-weight: 300;
-    line-height: 1.5;
-  }
-  @media (max-width: 768px) {
-    width: 100%;
-  }
-`;
-const GithubBtn = styled.button`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  column-gap: 0.2rem;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0);
-  padding: 0.4rem 1rem;
-  color: white;
-  background: none;
-  height: auto;
-  cursor: pointer;
+  justify-content: space-between;
+  transition: border-color 0.2s ease, transform 0.25s ease;
+
   &:hover {
-    border: 1px solid white;
+    border-color: rgba(181, 237, 104, 0.35);
+    transform: translateY(-2px);
   }
-  transition: 0.5s ease;
-`;
-const Techs = styled.div`
-  display: flex;
-  column-gap: 0.5rem;
-  row-gap: 0.5rem;
-  flex-wrap: wrap;
-  span {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: rgb(0, 249, 145);
-    background-color: rgba(0, 201, 117, 0.22);
-    padding: 6px 10px;
-    border-radius: 30px;
-    font-weight: 500;
-    font-size: 0.8rem;
+
+  &:hover h3 {
+    color: var(--lime);
   }
 `;
 
-const data = myData.projects;
+const CardHead = styled.div`
+  border-bottom: 1px solid var(--stroke);
+  padding: 14px 17px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  h3 {
+    color: rgb(217, 227, 224);
+    margin-top: 4px;
+    font: 400 20px var(--serif);
+  }
+`;
+
+const HeadLinks = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+`;
+
+const ActionLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--stroke-strong);
+  font: 11px var(--mono);
+  color: rgb(180, 194, 194);
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    color: var(--lime);
+    border-color: rgba(181, 237, 104, 0.45);
+    background: rgba(181, 237, 104, 0.05);
+  }
+`;
+
+const MediaFrame = styled.a`
+  display: block;
+  border-bottom: 1px solid var(--stroke);
+  background: var(--night);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease, filter 0.35s ease;
+    filter: saturate(0.9) contrast(1.03);
+  }
+
+  ${Card}:hover & img {
+    transform: scale(1.02);
+    filter: saturate(1) contrast(1.05);
+  }
+`;
+
+const Body = styled.div`
+  padding: 16px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+
+  p {
+    color: rgb(189, 201, 200);
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+`;
+
+const TechGrid = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+
+  span {
+    padding: 4px 8px;
+    border: 1px solid rgba(85, 198, 177, 0.24);
+    background: rgba(85, 198, 177, 0.05);
+    color: var(--teal);
+    font: 11px var(--mono);
+  }
+`;
+
+const CardFoot = styled.div`
+  border-top: 1px solid var(--stroke);
+  min-height: 40px;
+  padding: 0 17px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 11px var(--mono);
+  color: rgb(117, 134, 141);
+`;
+
 const Projects = () => {
   return (
-    <ProjWrapper>
-      {data.map((project, index) => (
-        <Project key={index} id="projects" className="onHover">
-          <ProjImg>
-            <Reveal>
-              <a href={project.link}>
-                <img src={project.img} alt="" />
-              </a>
-            </Reveal>
-          </ProjImg>
-          <ProjInfo>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: ".2rem 0",
-              }}
-            >
-              <Reveal>
-                <h3>
-                  <a href={project.link} target="_blank" rel="noreferrer">
-                    {project.title}
-                  </a>
-                </h3>
-              </Reveal>
-              <Reveal>
-                <GithubBtn
-                  onClick={() =>
-                    window.open(project.github, "_blank", "noopener,noreferrer")
-                  }
-                >
-                  <IconGithub height="1.5rem" />
-                  Repos
-                </GithubBtn>
-              </Reveal>
+    <Section id="projects">
+      <Reveal>
+        <SectionHeading>
+          <HeadingLeft>
+            <SectionIndex>03</SectionIndex>
+            <div>
+              <Eyebrow>SHIPPED PAYLOADS</Eyebrow>
+              <Title>Selected Projects</Title>
             </div>
-            <Reveal>
-              <p>{project.desc}</p>
-            </Reveal>
-            <Reveal>
-              <Techs>
-                {project.techs.map((tech, i) => (
-                  <span key={i}>{tech}</span>
-                ))}
-              </Techs>
-            </Reveal>
-          </ProjInfo>
-        </Project>
-      ))}
-    </ProjWrapper>
+          </HeadingLeft>
+          <Meta>{myData.projects.length} builds · Live &amp; Open Source</Meta>
+        </SectionHeading>
+      </Reveal>
+
+      <Grid>
+        {myData.projects.map((project, index) => (
+          <Reveal key={project.title} delay={0.05 * index} className="onHover">
+            <Card>
+              <div>
+                <CardHead>
+                  <div>
+                    <Eyebrow>{project.category}</Eyebrow>
+                    <h3>{project.title}</h3>
+                  </div>
+                  <HeadLinks>
+                    <ActionLink
+                      href={project.link}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Live ↗
+                    </ActionLink>
+                    <ActionLink
+                      href={project.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${project.title} GitHub repository`}
+                    >
+                      <IconGithub height="13px" width="13px" />
+                      Repo
+                    </ActionLink>
+                  </HeadLinks>
+                </CardHead>
+
+                <MediaFrame
+                  href={project.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open ${project.title} preview`}
+                >
+                  <img
+                    src={project.img}
+                    alt={`${project.title} interface preview`}
+                    loading="lazy"
+                  />
+                </MediaFrame>
+
+                <Body>
+                  <p>{project.desc}</p>
+                  <TechGrid>
+                    {project.techs.map((tech) => (
+                      <span key={tech}>{tech}</span>
+                    ))}
+                  </TechGrid>
+                </Body>
+              </div>
+
+              <CardFoot>
+                <span>STATUS · DEPLOYED</span>
+                <span>{project.techs.length} modules</span>
+              </CardFoot>
+            </Card>
+          </Reveal>
+        ))}
+      </Grid>
+    </Section>
   );
 };
 

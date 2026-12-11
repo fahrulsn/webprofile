@@ -1,71 +1,60 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useRef } from "react";
-import { motion, useInView, useAnimation } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 
-export function Reveal({
-  children,
-  width = "fit-content",
-  style1,
-  style2,
-  className1 = "",
-  className2 = "",
-  delay = 0.25,
-}) {
+export function Reveal({ children, delay = 0, width = "100%", className = "" }) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { amount: 0.2 });
+  const isInView = useInView(ref, { once: true, amount: 0.14 });
+  const prefersReducedMotion = useReducedMotion();
 
-  const mainControls = useAnimation();
-  const slideControls = useAnimation();
-
-  useEffect(() => {
-    if (isInView) {
-      mainControls.start("visible");
-      slideControls.start("visible");
-    }
-  }, [isInView]);
+  if (prefersReducedMotion) {
+    return (
+      <div className={className} style={{ width, height: "100%" }}>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div
       ref={ref}
+      className={className}
       style={{
         position: "relative",
         width,
+        height: "100%",
         overflow: "hidden",
-        ...style1,
       }}
-      className={className1}
     >
       <motion.div
-        variants={{
-          hidden: { opacity: 0, y: 75 },
-          visible: { opacity: 1, y: 0 },
-        }}
-        initial="hidden"
-        animate={mainControls}
+        initial={{ opacity: 0, y: 40 }}
+        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
         transition={{
-          duration: 0.8,
-          delay: delay,
-          ease: [0.17, 0.67, 0.83, 0.67],
-          type: "spring",
+          duration: 0.58,
+          delay,
+          ease: [0.22, 1, 0.36, 1],
         }}
-        className={className2}
+        style={{ height: "100%" }}
       >
         {children}
       </motion.div>
       <motion.div
-        variants={{ hidden: { left: 0 }, visible: { left: "100%" } }}
-        initial="hidden"
-        animate={slideControls}
-        transition={{ duration: 0.5, ease: "easeIn" }}
+        initial={{ left: 0 }}
+        animate={isInView ? { left: "100%" } : { left: 0 }}
+        transition={{
+          duration: 0.45,
+          delay: Math.max(0, delay - 0.04),
+          ease: "easeIn",
+        }}
         style={{
           position: "absolute",
-          top: 4,
-          bottom: 4,
+          top: 0,
+          bottom: 0,
           left: 0,
           right: 0,
-          background: "rgba(61, 255, 174,1)",
+          background: "linear-gradient(90deg, var(--teal), var(--lime))",
           zIndex: 10,
-          ...style2,
+          pointerEvents: "none",
         }}
       />
     </div>

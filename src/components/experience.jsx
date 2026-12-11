@@ -1,117 +1,337 @@
-/* eslint-disable react/no-unescaped-entities */
-import { styled } from "styled-components";
+import { useState } from "react";
+import styled from "styled-components";
 import { myData } from "../assets/data";
 import { Reveal } from "../utils/Reveal";
 
-const ExpWrapper = styled.div`
-  margin: 2rem 0;
-  display: flex;
-  flex-direction: column;
-  font-size: 0.9rem;
-  /* pointer-events: none; */
+const Section = styled.section`
+  margin-bottom: 38px;
+`;
 
-  &:hover .onHover:not(:hover) {
-    opacity: 0.3;
+const SectionHeading = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 18px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+`;
+
+const HeadingLeft = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+`;
+
+const SectionIndex = styled.span`
+  border-right: 1px solid var(--stroke-strong);
+  color: var(--lime);
+  font: 14px var(--mono);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+`;
+
+const Eyebrow = styled.div`
+  color: rgb(140, 156, 160);
+  font: 11px var(--mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+`;
+
+const Title = styled.h2`
+  color: rgb(220, 228, 225);
+  margin-top: 3px;
+  font: 400 22px var(--serif);
+`;
+
+const FilterRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+`;
+
+const FilterBtn = styled.button`
+  padding: 5px 11px;
+  border-radius: 3px;
+  border: 1px solid
+    ${({ $active }) =>
+      $active ? "rgba(181, 237, 104, 0.4)" : "var(--stroke-strong)"};
+  background: ${({ $active }) =>
+    $active ? "rgba(181, 237, 104, 0.08)" : "transparent"};
+  color: ${({ $active }) => ($active ? "var(--lime)" : "var(--muted)")};
+  font: 11px var(--mono);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    color: var(--lime);
+    border-color: rgba(181, 237, 104, 0.4);
   }
-  @media (max-width: 768px) {
-    margin: 0;
+`;
+
+const Panel = styled.div`
+  border: 1px solid var(--stroke);
+  background: rgba(12, 20, 26, 0.88);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+`;
+
+const TableHead = styled.div`
+  display: grid;
+  grid-template-columns: 165px 255px minmax(0, 1fr) 110px;
+  gap: 14px;
+  align-items: center;
+  height: 36px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.012);
+  color: rgb(110, 127, 135);
+  font: 11px var(--mono);
+  letter-spacing: 0.08em;
+
+  span:last-child {
+    text-align: right;
+  }
+
+  @media (max-width: 960px) {
+    display: none;
+  }
+`;
+
+const ExpList = styled.div`
+  &:hover .onHover:not(:hover) {
+    opacity: 0.38;
+  }
+
+  @media (max-width: 960px) {
     &:hover .onHover:not(:hover) {
       opacity: 1;
     }
   }
 `;
 
-const InExp = styled.div`
-  display: flex;
-  margin: 0.5rem 0;
-  padding: 1rem;
-  border-radius: 0.5rem;
-  pointer-events: auto;
-  transition: 0.5s ease;
+const ExpRow = styled.div`
+  position: relative;
+  display: grid;
+  grid-template-columns: 165px 255px minmax(0, 1fr) 110px;
+  gap: 14px;
+  align-items: start;
+  padding: 18px;
+  border-bottom: 1px solid rgba(157, 178, 183, 0.08);
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.25s ease;
+  background: ${({ $selected }) =>
+    $selected ? "rgba(181, 237, 104, 0.03)" : "transparent"};
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: ${({ $active, $selected }) =>
+      $active ? "var(--lime)" : $selected ? "var(--teal)" : "transparent"};
+  }
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
   &:hover {
-    background-color: rgba(63, 69, 103, 0.3);
-    box-shadow: 0px 0px 2rem rgba(63, 69, 103, 0.2);
-    backdrop-filter: blur(2px);
+    background: rgba(255, 255, 255, 0.03);
   }
+
   &:hover h3 {
-    color: rgb(61, 255, 174);
+    color: var(--lime);
   }
-  @media (max-width: 768px) {
-    flex-direction: column;
-    background-color: rgba(63, 69, 103, 0.3);
-    box-shadow: 0px 0px 2rem rgba(63, 69, 103, 0.2);
-    row-gap: 0.6rem;
+
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 `;
 
-const Year = styled.div`
-  width: 25%;
-  font-weight: 500;
-  @media (max-width: 768px) {
-    width: 100%;
+const PeriodCol = styled.div`
+  font: 12px var(--mono);
+  color: ${({ $active }) => ($active ? "var(--lime)" : "rgb(180, 192, 189)")};
+  padding-top: 2px;
+`;
+
+const RoleCol = styled.div`
+  h3 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .company {
+    color: var(--teal);
+    font: 12px var(--mono);
+    margin-top: 3px;
+  }
+
+  .loc {
+    color: var(--dim);
+    font: 11px var(--mono);
+    margin-top: 2px;
   }
 `;
-const InfoExp = styled.div`
-  width: 75%;
+
+const DetailCol = styled.div`
   display: flex;
   flex-direction: column;
-  row-gap: 0.6rem;
+  gap: 10px;
+
   p {
-    font-weight: 300;
-    line-height: 1.5;
-  }
-  @media (max-width: 768px) {
-    width: 100%;
+    color: rgb(189, 201, 200);
+    font-size: 13.5px;
+    line-height: 1.6;
   }
 `;
 
 const Skills = styled.div`
   display: flex;
-  column-gap: 0.5rem;
-  row-gap: 0.5rem;
   flex-wrap: wrap;
+  gap: 6px;
+
   span {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: rgb(61, 255, 174);
-    background-color: rgba(0, 201, 117, 0.22);
-    padding: 6px 10px;
-    border-radius: 30px;
-    font-weight: 500;
-    font-size: 0.8rem;
+    padding: 3px 8px;
+    border: 1px solid rgba(157, 178, 183, 0.18);
+    background: rgba(255, 255, 255, 0.025);
+    color: rgb(186, 204, 201);
+    font: 11px var(--mono);
   }
 `;
 
-const data = myData.exper;
+const StatusCol = styled.div`
+  display: flex;
+  justify-content: flex-end;
+
+  @media (max-width: 960px) {
+    justify-content: flex-start;
+  }
+`;
+
+const StatusBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.06em;
+  border: 1px solid
+    ${({ $active }) =>
+      $active ? "rgba(181, 237, 104, 0.35)" : "var(--stroke)"};
+  background: ${({ $active }) =>
+    $active ? "rgba(181, 237, 104, 0.07)" : "rgba(255, 255, 255, 0.02)"};
+  color: ${({ $active }) => ($active ? "var(--lime)" : "var(--dim)")};
+`;
+
+const PanelFoot = styled.div`
+  border-top: 1px solid var(--stroke);
+  min-height: 42px;
+  padding: 0 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: rgb(117, 134, 141);
+  font: 12px var(--mono);
+`;
+
+const FILTERS = ["All", "Engineering", "Cloud & IT", "IT & Design"];
+
 const Experience = () => {
+  const [filter, setFilter] = useState("All");
+  const [selectedIdx, setSelectedIdx] = useState(0);
+
+  const items =
+    filter === "All"
+      ? myData.exper
+      : myData.exper.filter((item) => item.category === filter);
+
   return (
-    <ExpWrapper id="experience">
-      {data.map((exp, index) => (
-        <InExp key={index} className="onHover">
-          <Year>
-            <Reveal>{exp.year}</Reveal>
-          </Year>
-          <InfoExp>
-            <Reveal>
-              <h3>
-                {exp.pos} {"·"} {exp.comp}
-              </h3>
-            </Reveal>
-            <Reveal>
-              <p>{exp.desc}</p>
-            </Reveal>
-            <Reveal>
-              <Skills>
-                {exp.skills.map((skill, i) => (
-                  <span key={i}>{skill}</span>
-                ))}
-              </Skills>
-            </Reveal>
-          </InfoExp>
-        </InExp>
-      ))}
-    </ExpWrapper>
+    <Section id="experience">
+      <Reveal>
+        <SectionHeading>
+          <HeadingLeft>
+            <SectionIndex>02</SectionIndex>
+            <div>
+              <Eyebrow>WORK LOG · 2018 → PRESENT</Eyebrow>
+              <Title>Experience Screener</Title>
+            </div>
+          </HeadingLeft>
+
+          <FilterRow role="tablist" aria-label="Filter experience by domain">
+            {FILTERS.map((tab) => (
+              <FilterBtn
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={filter === tab}
+                $active={filter === tab}
+                onClick={() => {
+                  setFilter(tab);
+                  setSelectedIdx(0);
+                }}
+              >
+                {tab}
+              </FilterBtn>
+            ))}
+          </FilterRow>
+        </SectionHeading>
+      </Reveal>
+
+      <Reveal delay={0.06}>
+        <Panel>
+          <TableHead>
+            <span>PERIODE</span>
+            <span>ROLE &amp; COMPANY</span>
+            <span>RESPONSIBILITIES &amp; STACK</span>
+            <span>STATUS</span>
+          </TableHead>
+
+          <ExpList>
+            {items.map((exp, index) => {
+              const isActive = exp.status === "ACTIVE";
+              return (
+                <ExpRow
+                  key={exp.comp + exp.year}
+                  className="onHover"
+                  $active={isActive}
+                  $selected={selectedIdx === index}
+                  onClick={() => setSelectedIdx(index)}
+                >
+                  <PeriodCol $active={isActive}>{exp.year}</PeriodCol>
+                  <RoleCol>
+                    <h3>{exp.pos}</h3>
+                    <div className="company">{exp.comp}</div>
+                    <div className="loc">{exp.location}</div>
+                  </RoleCol>
+                  <DetailCol>
+                    <p>{exp.desc}</p>
+                    <Skills>
+                      {exp.skills.map((skill) => (
+                        <span key={skill}>{skill}</span>
+                      ))}
+                    </Skills>
+                  </DetailCol>
+                  <StatusCol>
+                    <StatusBadge $active={isActive}>{exp.status}</StatusBadge>
+                  </StatusCol>
+                </ExpRow>
+              );
+            })}
+          </ExpList>
+
+          <PanelFoot>
+            <span>Chronological desk log · Surabaya &amp; Remote</span>
+            <span>{items.length} entries</span>
+          </PanelFoot>
+        </Panel>
+      </Reveal>
+    </Section>
   );
 };
 

@@ -1,122 +1,81 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import styled from "styled-components";
-import Biodata from "./components/biodata";
 import Navigation from "./components/nav";
-import Content from "./components/content";
-import Socmed from "./components/socmed";
+import HeroDesk from "./components/hero";
+import About from "./components/about";
+import Experience from "./components/experience";
+import Projects from "./components/projects";
 import Footer from "./components/footer";
-import Resume from "./components/resume";
 
-const RightWrapper = styled.div`
-  display: flex;
-  width: 75%;
-  margin: 0 auto;
-  height: auto;
-  justify-content: flex-end;
-  @media (max-width: 768px) {
-    width: 90%;
-  }
-`;
-const LeftWrapper = styled.div`
-  display: flex;
-  width: 75%;
-  padding: 6rem 0 0 0;
-  margin: 0 auto;
-  height: auto;
-  justify-content: flex-start;
-  @media (max-width: 768px) {
-    width: 90%;
-    padding: 2rem 0 0 0;
-  }
-`;
-
-const Right = styled.div`
-  flex-direction: column;
-  display: flex;
-  width: 50%;
-  height: auto;
-  @media (max-width: 1036px) {
-    width: 100%;
-  }
-  @media (max-width: 768px) {
-    width: 100%;
-  }
-`;
-
-const Left = styled.div`
-  position: fixed;
-  flex-direction: column;
-  padding: 1.5rem 0 0 0;
-  border-radius: 0.5rem;
-  display: flex;
-  width: 32%;
-  justify-content: space-between;
-  height: calc(100vh - 12rem);
-  transform-origin: 100%;
-  /* transform: perspective(1000px) rotateY(12deg); */
-  transition: 0.5s ease;
-  /* background-color: rgba(63, 69, 103, 0.3); */
-  /* box-shadow: 0px 0px 2rem rgba(63, 69, 103, 0.2); */
-  /* backdrop-filter: blur(5px); */
-  @media (max-width: 1036px) {
-    position: relative;
-    padding: 1rem 0.5rem;
-    width: 100%;
-    height: auto;
-    /* transform: perspective(1000px) rotateY(0deg); */
-  }
-`;
-
-const LightPointer = styled.div`
+const AppShell = styled.div`
   position: relative;
-  width: 100%;
-  display: block;
+  min-height: 100vh;
+  background: radial-gradient(
+      ellipse at 82% -15%,
+      rgba(32, 78, 77, 0.22),
+      transparent 40%
+    ),
+    var(--night);
+`;
+
+const GridBg = styled.div`
+  position: fixed;
+  inset: 0;
+  background-image: url("/img/ooorganize.svg");
+  opacity: 0.035;
+  pointer-events: none;
+  z-index: 0;
 `;
 
 const RadialBackground = styled.div`
   position: fixed;
   inset: 0;
-  transition-duration: 0.3s;
   pointer-events: none;
-  z-index: -30;
+  z-index: 30;
   background: radial-gradient(
-    600px circle at var(--x) var(--y),
-    rgba(61, 103, 217, 0.2),
-    transparent 80%
+    580px circle at var(--x, 72%) var(--y, 18%),
+    rgba(85, 198, 177, 0.11),
+    rgba(181, 237, 104, 0.035) 38%,
+    transparent 72%
   );
-  height: 100vh;
+  transition: opacity 0.3s ease;
 
   @media (max-width: 768px) {
     background: radial-gradient(
-      600px circle at 10% 20%,
-      rgba(29, 78, 216, 0.3),
-      transparent 80%
+      480px circle at 15% 18%,
+      rgba(85, 198, 177, 0.11),
+      transparent 75%
     );
-    z-index: -30;
   }
 `;
-const GridBg = styled.div`
-  background-image: url("/img/ooorganize.svg");
-  /* background-size: 70%; */
-  z-index: -30;
-  opacity: 0.05;
-  position: fixed;
-  height: 100vh;
-  width: 100vw;
+
+const Workspace = styled.main`
+  position: relative;
+  z-index: 2;
+  width: min(1440px, 91.6vw);
+  margin: 0 auto;
+  padding: 36px 0 42px;
+
+  @media (max-width: 768px) {
+    padding: 24px 0 32px;
+  }
 `;
+
 function App() {
-  const [x, setX] = useState(0);
-  const [y, setY] = useState(0);
+  const shellRef = useRef(null);
 
   const handlePointerMove = (ev) => {
-    setX(`${ev.clientX}px`);
-    setY(`${ev.clientY}px`);
+    if (!shellRef.current || window.innerWidth <= 768) return;
+    shellRef.current.style.setProperty("--x", `${ev.clientX}px`);
+    shellRef.current.style.setProperty("--y", `${ev.clientY}px`);
   };
+
   useEffect(() => {
     const darkIcon = document.getElementById("dark-icon");
     const lightIcon = document.getElementById("light-icon");
 
     const toggleFavicon = (isDarkMode) => {
+      if (!darkIcon || !lightIcon) return;
       if (isDarkMode) {
         darkIcon.setAttribute("href", "img/logo-dark.png");
         lightIcon.setAttribute("href", "");
@@ -129,38 +88,25 @@ function App() {
     const prefersDarkScheme = window.matchMedia("(prefers-color-scheme: dark)");
     toggleFavicon(prefersDarkScheme.matches);
 
-    const mediaQueryListener = (e) => {
-      toggleFavicon(e.matches);
-    };
-
-    prefersDarkScheme.addListener(mediaQueryListener);
-
-    return () => {
-      prefersDarkScheme.removeListener(mediaQueryListener);
-    };
+    const mediaQueryListener = (e) => toggleFavicon(e.matches);
+    prefersDarkScheme.addEventListener("change", mediaQueryListener);
+    return () =>
+      prefersDarkScheme.removeEventListener("change", mediaQueryListener);
   }, []);
 
   return (
-    <LightPointer onPointerMove={handlePointerMove}>
-      <RadialBackground
-        style={window.innerWidth <= 768 ? {} : { "--x": x, "--y": y }}
-      />
-      <GridBg></GridBg>
-      <LeftWrapper>
-        <Left>
-          <Biodata />
-          <Resume />
-          <Socmed />
-          <Navigation />
-        </Left>
-      </LeftWrapper>
-      <RightWrapper>
-        <Right>
-          <Content />
-          <Footer />
-        </Right>
-      </RightWrapper>
-    </LightPointer>
+    <AppShell ref={shellRef} onPointerMove={handlePointerMove}>
+      <GridBg aria-hidden="true" />
+      <RadialBackground aria-hidden="true" />
+      <Navigation />
+      <Workspace>
+        <HeroDesk />
+        <About />
+        <Experience />
+        <Projects />
+        <Footer />
+      </Workspace>
+    </AppShell>
   );
 }
 
