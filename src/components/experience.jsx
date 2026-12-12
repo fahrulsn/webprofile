@@ -4,7 +4,10 @@ import { myData } from "../assets/data";
 import { Reveal } from "../utils/Reveal";
 
 const Section = styled.section`
-  margin-bottom: 38px;
+  display: flex;
+  flex-direction: column;
+  scroll-margin-top: 76px;
+  padding: clamp(52px, 6.5vh, 76px) 0;
 `;
 
 const SectionHeading = styled.div`
@@ -12,7 +15,7 @@ const SectionHeading = styled.div`
   justify-content: space-between;
   align-items: flex-end;
   gap: 18px;
-  margin-bottom: 14px;
+  margin-bottom: 22px;
   flex-wrap: wrap;
 `;
 
@@ -81,8 +84,8 @@ const TableHead = styled.div`
   grid-template-columns: 165px 255px minmax(0, 1fr) 110px;
   gap: 14px;
   align-items: center;
-  height: 36px;
-  padding: 0 18px;
+  height: 38px;
+  padding: 0 22px;
   border-bottom: 1px solid var(--stroke);
   background: rgba(255, 255, 255, 0.012);
   color: rgb(110, 127, 135);
@@ -116,7 +119,7 @@ const ExpRow = styled.div`
   grid-template-columns: 165px 255px minmax(0, 1fr) 110px;
   gap: 14px;
   align-items: start;
-  padding: 18px;
+  padding: 22px;
   border-bottom: 1px solid rgba(157, 178, 183, 0.08);
   cursor: pointer;
   transition: background 0.2s ease, opacity 0.25s ease;
@@ -231,8 +234,8 @@ const StatusBadge = styled.span`
 
 const PanelFoot = styled.div`
   border-top: 1px solid var(--stroke);
-  min-height: 42px;
-  padding: 0 18px;
+  min-height: 44px;
+  padding: 0 22px;
   display: flex;
   justify-content: space-between;
   align-items: center;

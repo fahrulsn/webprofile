@@ -3,7 +3,10 @@ import { myData } from "../assets/data";
 import { Reveal } from "../utils/Reveal";
 
 const Section = styled.section`
-  margin-bottom: 38px;
+  display: flex;
+  flex-direction: column;
+  scroll-margin-top: 76px;
+  padding: clamp(52px, 6.5vh, 76px) 0;
 `;
 
 const SectionHeading = styled.div`
@@ -11,7 +14,7 @@ const SectionHeading = styled.div`
   justify-content: space-between;
   align-items: flex-end;
   gap: 18px;
-  margin-bottom: 14px;
+  margin-bottom: 22px;
   flex-wrap: wrap;
 `;
 
@@ -76,7 +79,7 @@ const StatusPill = styled.span`
 const ContextGrid = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1.72fr) minmax(275px, 0.95fr);
-  gap: 12px;
+  gap: 20px;
 
   @media (max-width: 960px) {
     grid-template-columns: 1fr;
@@ -98,8 +101,8 @@ const PanelHeading = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: 62px;
-  padding: 14px 17px;
+  min-height: 64px;
+  padding: 16px 22px;
 
   h3 {
     color: rgb(217, 227, 224);
@@ -131,8 +134,8 @@ const NarrativeList = styled.div`
 const NarrativeRow = styled.div`
   display: grid;
   grid-template-columns: 116px minmax(0, 1fr);
-  gap: 14px;
-  padding: 16px 17px;
+  gap: 16px;
+  padding: 20px 22px;
   border-bottom: 1px solid rgba(157, 178, 183, 0.07);
   transition: background 0.15s ease, opacity 0.25s ease;
 
@@ -170,8 +173,8 @@ const NarrativeText = styled.p`
 
 const PanelFoot = styled.div`
   border-top: 1px solid var(--stroke);
-  min-height: 42px;
-  padding: 0 16px;
+  min-height: 44px;
+  padding: 0 22px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -275,7 +278,7 @@ const CapabilityRows = styled.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 13px 16px;
+  padding: 16px 20px;
 `;
 
 const CapRow = styled.div`
@@ -296,8 +299,8 @@ const CapRow = styled.div`
 const ChipGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding: 0 14px 14px;
+  gap: 8px;
+  padding: 0 20px 18px;
 
   @media (max-width: 520px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));

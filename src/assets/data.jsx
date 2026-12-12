@@ -41,6 +41,60 @@ export const myData = {
       accent: true,
     },
   ],
+  storyBridges: [
+    {
+      id: "hero-about",
+      chapter: "CH.00 → CH.01",
+      era: "2018 · ORIGIN",
+      titlePrefix: "Before code, ",
+      titleAccent: "systems",
+      titleSuffix: " lived in racks & terminals.",
+      caption:
+        "Hardware diagnostics, OS rollouts, and cloud signage shaped how every application gets built.",
+      metric: "FOUNDATION",
+      targetHref: "#about",
+      targetLabel: "01 About",
+    },
+    {
+      id: "about-experience",
+      chapter: "CH.01 → CH.02",
+      era: "2019 — PRESENT",
+      titlePrefix: "From static tools to ",
+      titleAccent: "production",
+      titleSuffix: " software.",
+      caption:
+        "Internal operations web tools grew into cloud training at Bangkit, canvas UX at Spheeres, and retail apps at VPoint.",
+      metric: "5 ROLES",
+      targetHref: "#experience",
+      targetLabel: "02 Experience",
+    },
+    {
+      id: "experience-projects",
+      chapter: "CH.02 → CH.03",
+      era: "PROOF OF WORK",
+      titlePrefix: "Ideas tested under ",
+      titleAccent: "real",
+      titleSuffix: " workloads.",
+      caption:
+        "Turning Indonesian NLP moderation and ML waste classification into deployed, usable systems.",
+      metric: "SHIPPED BUILDS",
+      targetHref: "#projects",
+      targetLabel: "03 Projects",
+    },
+    {
+      id: "projects-contact",
+      chapter: "CH.03 → CH.04",
+      era: "OPEN CHANNEL",
+      titlePrefix: "Ready for the ",
+      titleAccent: "next",
+      titleSuffix: " build.",
+      caption:
+        "Bridging systems reliability, thoughtful interfaces, and maintainable code for teams that ship.",
+      metric: "WIB · UTC+7",
+      targetHref: "#contact",
+      targetLabel: "04 Connect",
+    },
+  ],
   about: {
     chapters: ["01 // 2018", "02 // 2019–2024", "03 // PRESENT"],
     paragraphs: [

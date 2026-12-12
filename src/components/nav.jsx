@@ -1,4 +1,6 @@
+/* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import styled from "styled-components";
 import { myData } from "../assets/data";
 
@@ -9,6 +11,23 @@ const Header = styled.header`
   border-bottom: 1px solid var(--stroke);
   background: rgba(8, 13, 18, 0.88);
   backdrop-filter: blur(10px);
+`;
+
+const ProgressTrack = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  overflow: hidden;
+`;
+
+const ProgressBar = styled(motion.div)`
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--teal), var(--lime));
 `;
 
 const Bar = styled.div`
@@ -106,15 +125,17 @@ const NavButton = styled.a`
   align-items: center;
   gap: 6px;
   padding: 6px 11px;
-  border: 1px solid var(--stroke);
-  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid
+    ${({ $active }) => ($active ? "rgba(181, 237, 104, 0.42)" : "var(--stroke)")};
+  background: ${({ $active }) =>
+    $active ? "rgba(181, 237, 104, 0.06)" : "rgba(255, 255, 255, 0.02)"};
   border-radius: 3px;
   font: 12px var(--mono);
-  color: var(--muted);
+  color: ${({ $active }) => ($active ? "var(--lime)" : "var(--muted)")};
   transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, opacity 0.2s ease;
 
   span {
-    color: var(--dim);
+    color: ${({ $active }) => ($active ? "var(--lime)" : "var(--dim)")};
     font-size: 11px;
   }
 
@@ -194,10 +215,25 @@ const formatWibClock = () => {
   return `${pick("hour")}.${pick("minute")}.${pick("second")} WIB`;
 };
 
-const Navigation = () => {
+const CHAPTER_LABELS = {
+  top: "CH.00 · OVERVIEW",
+  about: "CH.01 · ABOUT",
+  experience: "CH.02 · EXPERIENCE",
+  projects: "CH.03 · PROJECTS",
+  contact: "CH.04 · CONTACT",
+};
+
+const Navigation = ({ activeSection = "top" }) => {
   const [clock, setClock] = useState(formatWibClock);
   const [menuOpen, setMenuOpen] = useState(false);
   const profile = myData.biodata[0];
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const timer = setInterval(() => setClock(formatWibClock()), 1000);
@@ -215,20 +251,29 @@ const Navigation = () => {
           </div>
         </BrandLockup>
 
-        <CenterStatus aria-label="Local status and Surabaya time">
+        <CenterStatus aria-label="Active chapter and Surabaya time">
           <LivePulse aria-hidden="true" />
-          <span>SYSTEMS &amp; CODE</span>
+          <span>{CHAPTER_LABELS[activeSection] || CHAPTER_LABELS.top}</span>
           <Divider aria-hidden="true" />
           <span>{clock}</span>
         </CenterStatus>
 
         <Actions aria-label="Primary navigation">
-          {myData.navigation.map((item) => (
-            <NavButton key={item.href} href={item.href} className="onHover">
-              <span>{item.index}</span>
-              {item.label}
-            </NavButton>
-          ))}
+          {myData.navigation.map((item) => {
+            const isActive = activeSection === item.href.slice(1);
+            return (
+              <NavButton
+                key={item.href}
+                href={item.href}
+                className="onHover"
+                $active={isActive}
+                aria-current={isActive ? "location" : undefined}
+              >
+                <span>{item.index}</span>
+                {item.label}
+              </NavButton>
+            );
+          })}
           <ResumeButton
             href={profile.resumeUrl}
             target="_blank"
@@ -250,16 +295,20 @@ const Navigation = () => {
 
       <MobileDrawer $open={menuOpen}>
         <MobileInner>
-          {myData.navigation.map((item) => (
-            <NavButton
-              key={item.href}
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-            >
-              <span>{item.index}</span>
-              {item.label}
-            </NavButton>
-          ))}
+          {myData.navigation.map((item) => {
+            const isActive = activeSection === item.href.slice(1);
+            return (
+              <NavButton
+                key={item.href}
+                href={item.href}
+                $active={isActive}
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>{item.index}</span>
+                {item.label}
+              </NavButton>
+            );
+          })}
           <ResumeButton
             href={profile.resumeUrl}
             target="_blank"
@@ -270,6 +319,12 @@ const Navigation = () => {
           </ResumeButton>
         </MobileInner>
       </MobileDrawer>
+
+      <ProgressTrack aria-hidden="true">
+        <ProgressBar
+          style={prefersReducedMotion ? { scaleX: 1 } : { scaleX }}
+        />
+      </ProgressTrack>
     </Header>
   );
 };
