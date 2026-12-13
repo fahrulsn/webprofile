@@ -23,14 +23,17 @@ export function Reveal({ children, delay = 0, width = "100%", className = "" }) 
         position: "relative",
         width,
         height: "100%",
-        overflow: "hidden",
       }}
     >
       <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
+        initial={{ opacity: 0, y: 16 }}
+        animate={
+          isInView
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: 16 }
+        }
         transition={{
-          duration: 0.58,
+          duration: 0.48,
           delay,
           ease: [0.22, 1, 0.36, 1],
         }}
@@ -38,25 +41,6 @@ export function Reveal({ children, delay = 0, width = "100%", className = "" }) 
       >
         {children}
       </motion.div>
-      <motion.div
-        initial={{ left: 0 }}
-        animate={isInView ? { left: "100%" } : { left: 0 }}
-        transition={{
-          duration: 0.45,
-          delay: Math.max(0, delay - 0.04),
-          ease: "easeIn",
-        }}
-        style={{
-          position: "absolute",
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: "linear-gradient(90deg, var(--teal), var(--lime))",
-          zIndex: 10,
-          pointerEvents: "none",
-        }}
-      />
     </div>
   );
 }

@@ -5,10 +5,12 @@ import Navigation from "./components/nav";
 import HeroDesk from "./components/hero";
 import About from "./components/about";
 import Experience from "./components/experience";
+import TechMarquee from "./components/TechMarquee";
 import Projects from "./components/projects";
+import FaqSection from "./components/FaqSection";
 import Footer from "./components/footer";
-import ScrollChapterBridge from "./components/ScrollChapterBridge";
 import ScrollStoryRail from "./components/ScrollStoryRail";
+import PlanetBackdrop from "./components/PlanetBackdrop";
 
 const AppShell = styled.div`
   position: relative;
@@ -16,17 +18,19 @@ const AppShell = styled.div`
   overflow-x: clip;
   background: radial-gradient(
       ellipse at 82% -15%,
-      rgba(32, 78, 77, 0.22),
-      transparent 40%
+      var(--shell-glow),
+      transparent 42%
     ),
     var(--night);
+  transition: background-color 0.25s ease;
 `;
 
 const GridBg = styled.div`
   position: fixed;
   inset: 0;
   background-image: url("/img/ooorganize.svg");
-  opacity: 0.035;
+  opacity: var(--grid-opacity);
+  filter: var(--grid-filter);
   pointer-events: none;
   z-index: 0;
 `;
@@ -38,8 +42,8 @@ const RadialBackground = styled.div`
   z-index: 30;
   background: radial-gradient(
     580px circle at var(--x, 72%) var(--y, 18%),
-    rgba(85, 198, 177, 0.11),
-    rgba(181, 237, 104, 0.035) 38%,
+    var(--spotlight-teal),
+    var(--spotlight-gold) 38%,
     transparent 72%
   );
   transition: opacity 0.3s ease;
@@ -47,7 +51,7 @@ const RadialBackground = styled.div`
   @media (max-width: 768px) {
     background: radial-gradient(
       480px circle at 15% 18%,
-      rgba(85, 198, 177, 0.11),
+      var(--spotlight-teal),
       transparent 75%
     );
   }
@@ -70,15 +74,114 @@ const CHAPTERS = [
   { id: "contact", index: "04" },
 ];
 
+const THEME_STORAGE_KEY = "webprofile-theme";
+const LANG_STORAGE_KEY = "webprofile-lang";
+
+const getInitialTheme = () => {
+  if (typeof document !== "undefined") {
+    const preset = document.documentElement.dataset.theme;
+    if (preset === "light" || preset === "dark") {
+      return preset;
+    }
+  }
+  if (typeof window !== "undefined") {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "light" || saved === "dark") {
+        return saved;
+      }
+    } catch {
+      // Ignore storage access errors.
+    }
+    if (window.matchMedia?.("(prefers-color-scheme: light)").matches) {
+      return "light";
+    }
+  }
+  return "dark";
+};
+
+const getInitialLang = () => {
+  if (typeof window !== "undefined") {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === "en" || saved === "id") return saved;
+    } catch {
+      // Ignore storage access errors.
+    }
+  }
+  return "en";
+};
+
 function App() {
-  const shellRef = useRef(null);
+  const radialRef = useRef(null);
   const [activeSection, setActiveSection] = useState("top");
+  const [theme, setTheme] = useState(getInitialTheme);
+  const [lang, setLang] = useState(getInitialLang);
 
   const handlePointerMove = (ev) => {
-    if (!shellRef.current || window.innerWidth <= 768) return;
-    shellRef.current.style.setProperty("--x", `${ev.clientX}px`);
-    shellRef.current.style.setProperty("--y", `${ev.clientY}px`);
+    if (!radialRef.current || window.innerWidth <= 768) return;
+    radialRef.current.style.setProperty("--x", `${ev.clientX}px`);
+    radialRef.current.style.setProperty("--y", `${ev.clientY}px`);
   };
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage write errors.
+      }
+      return next;
+    });
+  };
+
+  const handleChangeLang = (nextLang) => {
+    setLang(nextLang);
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+    } catch {
+      // Ignore storage write errors.
+    }
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const darkIcon = document.getElementById("dark-icon");
+    const lightIcon = document.getElementById("light-icon");
+    if (darkIcon && lightIcon) {
+      if (theme === "dark") {
+        darkIcon.setAttribute("href", "img/logo-dark.png");
+        lightIcon.setAttribute("href", "");
+      } else {
+        lightIcon.setAttribute("href", "img/logo-light.png");
+        darkIcon.setAttribute("href", "");
+      }
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia?.("(prefers-color-scheme: light)");
+    if (!mediaQuery) return undefined;
+
+    const handleSystemThemeChange = (e) => {
+      try {
+        const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === "light" || saved === "dark") return;
+      } catch {
+        // Ignore storage read errors.
+      }
+      setTheme(e.matches ? "light" : "dark");
+    };
+
+    mediaQuery.addEventListener("change", handleSystemThemeChange);
+    return () =>
+      mediaQuery.removeEventListener("change", handleSystemThemeChange);
+  }, []);
 
   useEffect(() => {
     let frameId = 0;
@@ -120,48 +223,29 @@ function App() {
     };
   }, []);
 
-  useEffect(() => {
-    const darkIcon = document.getElementById("dark-icon");
-    const lightIcon = document.getElementById("light-icon");
-
-    const toggleFavicon = (isDarkMode) => {
-      if (!darkIcon || !lightIcon) return;
-      if (isDarkMode) {
-        darkIcon.setAttribute("href", "img/logo-dark.png");
-        lightIcon.setAttribute("href", "");
-      } else {
-        lightIcon.setAttribute("href", "img/logo-light.png");
-        darkIcon.setAttribute("href", "");
-      }
-    };
-
-    const prefersDarkScheme = window.matchMedia("(prefers-color-scheme: dark)");
-    toggleFavicon(prefersDarkScheme.matches);
-
-    const mediaQueryListener = (e) => toggleFavicon(e.matches);
-    prefersDarkScheme.addEventListener("change", mediaQueryListener);
-    return () =>
-      prefersDarkScheme.removeEventListener("change", mediaQueryListener);
-  }, []);
-
   const bridges = myData.storyBridges;
 
   return (
-    <AppShell ref={shellRef} onPointerMove={handlePointerMove}>
+    <AppShell onPointerMove={handlePointerMove}>
       <GridBg aria-hidden="true" />
-      <RadialBackground aria-hidden="true" />
-      <Navigation activeSection={activeSection} />
+      <PlanetBackdrop theme={theme} />
+      <RadialBackground ref={radialRef} aria-hidden="true" />
+      <Navigation
+        activeSection={activeSection}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        lang={lang}
+        onChangeLang={handleChangeLang}
+      />
       <ScrollStoryRail chapters={CHAPTERS} activeSection={activeSection} />
       <Workspace>
-        <HeroDesk />
-        <ScrollChapterBridge bridge={bridges[0]} />
-        <About />
-        <ScrollChapterBridge bridge={bridges[1]} />
-        <Experience />
-        <ScrollChapterBridge bridge={bridges[2]} />
-        <Projects />
-        <ScrollChapterBridge bridge={bridges[3]} />
-        <Footer />
+        <HeroDesk lang={lang} />
+        <About lang={lang} bridge={bridges[0]} />
+        <Experience lang={lang} bridge={bridges[1]} />
+        <TechMarquee lang={lang} />
+        <Projects lang={lang} bridge={bridges[2]} />
+        <FaqSection lang={lang} />
+        <Footer lang={lang} bridge={bridges[3]} />
       </Workspace>
     </AppShell>
   );

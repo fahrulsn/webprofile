@@ -39,7 +39,7 @@ const Dot = styled.span`
   border-radius: 50%;
   background: ${({ $active }) => ($active ? "var(--lime)" : "var(--stroke-strong)")};
   box-shadow: ${({ $active }) =>
-    $active ? "0 0 8px rgba(181, 237, 104, 0.8)" : "none"};
+    $active ? "0 0 8px rgba(var(--gold-rgb), 0.8)" : "none"};
   transition: background 0.18s ease, box-shadow 0.18s ease;
 `;
 

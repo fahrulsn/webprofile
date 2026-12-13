@@ -1,39 +1,36 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import styled from "styled-components";
+/* eslint-disable react/prop-types */
+import { useRef, useState } from "react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import styled, { keyframes } from "styled-components";
 import { myData } from "../assets/data";
 import { Reveal } from "../utils/Reveal";
+import { pickLang } from "../utils/i18n";
+
+const spinSlow = keyframes`
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+`;
 
 const HeroWrap = styled.section`
   position: relative;
-  min-height: calc(100vh - 71px);
-  min-height: calc(100svh - 71px);
+  min-height: calc(100vh - 74px);
+  min-height: calc(100svh - 74px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: clamp(18px, 2.8vh, 32px);
-  padding: clamp(22px, 3vh, 34px) 0 clamp(16px, 2.2vh, 24px);
-`;
-
-const PlanetBackdrop = styled.div`
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100vw;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-
-  svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  @media (max-width: 760px) {
-    opacity: 0.82;
-  }
+  padding: clamp(22px, 3vh, 34px) 0 clamp(32px, 4.5vh, 56px);
 `;
 
 const HeroStage = styled.div`
@@ -61,7 +58,7 @@ const Eyebrow = styled.div`
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: rgb(166, 180, 183);
+  color: var(--muted);
   font: 11px var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -71,7 +68,7 @@ const EyebrowLine = styled.span`
   width: 22px;
   height: 1px;
   background: var(--lime);
-  box-shadow: 0 0 8px rgba(181, 237, 104, 0.55);
+  box-shadow: 0 0 8px rgba(var(--gold-rgb), 0.55);
 `;
 
 const TopRightMeta = styled.div`
@@ -88,94 +85,107 @@ const TopRightMeta = styled.div`
     height: 6px;
     border-radius: 50%;
     background: var(--teal);
-    box-shadow: 0 0 8px rgba(85, 198, 177, 0.55);
+    box-shadow: 0 0 8px rgba(var(--teal-rgb), 0.55);
   }
 `;
 
 const DisplayZone = styled.div`
   flex: 1;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-top: clamp(8px, 2vh, 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(300px, 0.82fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  padding-top: clamp(8px, 2vh, 20px);
+
+  @media (max-width: 1040px) {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
 `;
 
-const DisplayTitle = styled.h1`
-  max-width: 720px;
+const DisplayTitle = styled(motion.h1)`
+  max-width: 860px;
   margin: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: clamp(2px, 0.6vh, 8px);
+  gap: clamp(4px, 0.7vh, 10px);
 `;
 
-const WordConnect = styled.span`
+const TitleLineMotion = styled(motion.span)`
+  display: block;
+  width: 100%;
+`;
+
+const WordConnect = styled(motion.span)`
+  display: block;
   font-family: var(--sans);
   font-weight: 400;
-  font-size: clamp(13px, 1.25vw, 18px);
+  font-size: clamp(14px, 1.35vw, 20px);
   line-height: 1.2;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: rgb(184, 198, 200);
+  color: var(--text-soft);
   margin-bottom: clamp(4px, 0.8vh, 10px);
 `;
 
-const WordSystems = styled.span`
+const WordSystems = styled(motion.span)`
+  display: inline-block;
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(50px, 6.2vw, 92px);
-  line-height: 0.96;
+  font-size: clamp(56px, 7.2vw, 118px);
+  line-height: 0.94;
   letter-spacing: -0.03em;
   color: var(--lime);
-  text-shadow: 0 0 38px rgba(181, 237, 104, 0.16);
+  text-shadow: var(--title-glow);
 
   span.comma {
-    color: rgb(156, 170, 173);
+    color: var(--muted);
     font-style: normal;
   }
 `;
 
-const TitleLineRow = styled.span`
+const TitleLineRow = styled(motion.span)`
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0 clamp(12px, 1.4vw, 22px);
+  gap: 0 clamp(12px, 1.5vw, 24px);
 `;
 
 const WordDesign = styled.span`
   font-family: var(--sans);
   font-weight: 600;
-  font-size: clamp(46px, 5.7vw, 84px);
-  line-height: 0.96;
+  font-size: clamp(52px, 6.8vw, 110px);
+  line-height: 0.94;
   letter-spacing: -0.04em;
-  color: rgb(232, 239, 235);
+  color: var(--text-strong);
 `;
 
 const WordAnd = styled.span`
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(26px, 2.9vw, 44px);
+  font-size: clamp(28px, 3.4vw, 52px);
   line-height: 1;
-  color: rgb(146, 160, 164);
+  color: var(--muted);
 `;
 
-const CodeLineRow = styled.span`
+const CodeLineRow = styled(motion.span)`
   display: flex;
   align-items: center;
-  gap: clamp(16px, 2vw, 28px);
+  gap: clamp(16px, 2.2vw, 32px);
   width: 100%;
 `;
 
 const WordCode = styled.span`
   font-family: var(--sans);
   font-weight: 700;
-  font-size: clamp(46px, 5.7vw, 84px);
-  line-height: 0.96;
+  font-size: clamp(52px, 6.8vw, 110px);
+  line-height: 0.94;
   letter-spacing: -0.04em;
-  color: rgb(232, 239, 235);
+  color: var(--text-strong);
   white-space: nowrap;
 
   span.dot {
@@ -183,15 +193,16 @@ const WordCode = styled.span`
   }
 `;
 
-const CodeFadeRule = styled.span`
+const CodeFadeRule = styled(motion.span)`
   flex: 1;
-  max-width: clamp(110px, 18vw, 260px);
+  max-width: clamp(110px, 18vw, 280px);
   height: 1.5px;
   margin-top: 0.24em;
+  transform-origin: left center;
   background: linear-gradient(
     90deg,
-    rgba(181, 237, 104, 0.85),
-    rgba(181, 237, 104, 0.12) 65%,
+    rgba(var(--gold-rgb), 0.85),
+    rgba(var(--gold-rgb), 0.12) 65%,
     transparent
   );
 
@@ -200,7 +211,156 @@ const CodeFadeRule = styled.span`
   }
 `;
 
-const EditorialSubRow = styled.div`
+const InteractiveCol = styled.div`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  perspective: 1000px;
+
+  @media (max-width: 1040px) {
+    align-items: stretch;
+  }
+`;
+
+const StampBadge = styled.div`
+  position: relative;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  user-select: none;
+
+  svg.ring {
+    width: 100%;
+    height: 100%;
+    animation: ${spinSlow} 26s linear infinite;
+  }
+
+  span.center {
+    position: absolute;
+    font: 500 italic 17px/1 var(--serif);
+    color: var(--lime);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg.ring {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 1040px) {
+    display: none;
+  }
+`;
+
+const DeckWrap = styled(motion.div)`
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform-style: preserve-3d;
+
+  @media (max-width: 1040px) {
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const DeckCard = styled(motion.a)`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 17px;
+  border-radius: 12px;
+  border: 1px solid
+    ${({ $active }) =>
+      $active ? "rgba(var(--gold-rgb), 0.48)" : "var(--nav-border)"};
+  background: var(--nav-bg);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: ${({ $active }) =>
+    $active
+      ? "0 16px 34px rgba(var(--gold-rgb), 0.14), var(--nav-shadow)"
+      : "var(--nav-shadow)"};
+  transform: ${({ $tilt, $active }) =>
+    `rotate(${$active ? 0 : $tilt}deg)`};
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease, box-shadow 0.24s ease;
+  z-index: ${({ $active }) => ($active ? 3 : 1)};
+
+  &:hover {
+    transform: rotate(0deg) translateY(-3px);
+    border-color: rgba(var(--gold-rgb), 0.52);
+  }
+
+  @media (max-width: 1040px) {
+    transform: none;
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+`;
+
+const CardTop = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font: 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+
+  span.code {
+    color: var(--teal);
+  }
+
+  span.meta {
+    color: var(--lime);
+  }
+`;
+
+const CardTitleRow = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+
+  strong {
+    font: 600 16px/1.25 var(--sans);
+    letter-spacing: -0.02em;
+    color: var(--text-strong);
+  }
+
+  span.arrow {
+    font: 12px var(--mono);
+    color: var(--muted);
+    transition: transform 0.18s ease, color 0.18s ease;
+  }
+
+  ${DeckCard}:hover & span.arrow {
+    color: var(--lime);
+    transform: translate(2px, -2px);
+  }
+`;
+
+const CardNote = styled.p`
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+`;
+
+const EditorialSubRow = styled(motion.div)`
   width: 100%;
   display: flex;
   justify-content: flex-end;
@@ -247,7 +407,7 @@ const SubSpec = styled.div`
   }
 
   strong {
-    color: rgb(222, 230, 226);
+    color: var(--text-strong);
     font-size: 15px;
     font-weight: 500;
     letter-spacing: -0.01em;
@@ -295,19 +455,14 @@ const BottomDock = styled.div`
   gap: 14px;
 `;
 
-const ContextStrip = styled.div`
+const ContextStrip = styled(motion.div)`
   display: grid;
   grid-template-columns: 1.75fr 1fr 1fr 1fr;
   min-height: 108px;
   border: 1px solid var(--stroke);
-  border-radius: 6px;
+  border-radius: 10px;
   overflow: hidden;
-  backdrop-filter: blur(8px);
-  background: linear-gradient(
-    110deg,
-    rgba(14, 25, 29, 0.88),
-    rgba(10, 18, 24, 0.9)
-  );
+  background: var(--surface-strip);
 
   @media (max-width: 1020px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -335,7 +490,7 @@ const ActiveDeskCell = styled.div`
     width: 3px;
     height: 100%;
     background: var(--lime);
-    box-shadow: 0 0 14px rgba(181, 237, 104, 0.45);
+    box-shadow: 0 0 14px rgba(var(--gold-rgb), 0.45);
   }
 
   @media (max-width: 1020px) {
@@ -353,9 +508,10 @@ const DeskIcon = styled.div`
   flex-shrink: 0;
   display: grid;
   place-items: center;
+  border-radius: 8px;
   color: var(--lime);
-  background: rgba(181, 237, 104, 0.06);
-  border: 1px solid rgba(181, 237, 104, 0.24);
+  background: rgba(var(--gold-rgb), 0.08);
+  border: 1px solid rgba(var(--gold-rgb), 0.24);
 `;
 
 const DeskMain = styled.div`
@@ -379,7 +535,7 @@ const DeskMain = styled.div`
   }
 
   span:last-child {
-    color: rgb(167, 180, 178);
+    color: var(--text-soft);
     font-size: 12px;
     white-space: nowrap;
     overflow: hidden;
@@ -417,7 +573,7 @@ const MetricCell = styled.div`
   }
 
   small {
-    color: rgb(126, 141, 147);
+    color: var(--dim);
     font-size: 12px;
   }
 
@@ -484,8 +640,9 @@ const CueArrow = styled.span`
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 1px solid rgba(181, 237, 104, 0.35);
-  background: rgba(181, 237, 104, 0.06);
+  border-radius: 6px;
+  border: 1px solid rgba(var(--gold-rgb), 0.35);
+  background: rgba(var(--gold-rgb), 0.06);
 `;
 
 const QuickChapters = styled.div`
@@ -507,181 +664,64 @@ const QuickChapters = styled.div`
   }
 `;
 
-const HeroDesk = () => {
+const HeroDesk = ({ lang = "en" }) => {
+  const heroRef = useRef(null);
+  const [focusedCard, setFocusedCard] = useState("cloud");
   const profile = myData.biodata[0];
   const prefersReducedMotion = useReducedMotion();
   const { scrollY } = useScroll();
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  // Subtle 3D tilt for the hero interactive card deck.
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const rotateY = useSpring(useTransform(pointerX, [-0.5, 0.5], [-5, 5]), {
+    stiffness: 180,
+    damping: 24,
+  });
+  const rotateX = useSpring(useTransform(pointerY, [-0.5, 0.5], [5, -5]), {
+    stiffness: 180,
+    damping: 24,
+  });
+
+  const handleDeckPointer = (ev) => {
+    if (prefersReducedMotion || window.innerWidth <= 1040) return;
+    const rect = ev.currentTarget.getBoundingClientRect();
+    pointerX.set((ev.clientX - rect.left) / rect.width - 0.5);
+    pointerY.set((ev.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const resetDeckPointer = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+
   const barOpacity = useTransform(scrollY, [0, 160], [1, 0.25]);
   const barY = useTransform(scrollY, [0, 160], [0, 8]);
+  const titleY = useTransform(scrollYProgress, [0, 0.85], [0, -24]);
+  const titleOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.3]);
+  const systemsX = useTransform(scrollYProgress, [0, 0.85], [0, -24]);
+  const designX = useTransform(scrollYProgress, [0, 0.85], [0, 18]);
+  const codeX = useTransform(scrollYProgress, [0, 0.85], [0, -16]);
+  const subY = useTransform(scrollYProgress, [0, 0.85], [0, -14]);
+  const subOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.3]);
+  const stripY = useTransform(scrollYProgress, [0, 0.9], [0, -10]);
+  const stripOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.4]);
+
+  const enterLine = (delay) =>
+    prefersReducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 22 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.56, delay, ease: [0.22, 1, 0.36, 1] },
+        };
 
   return (
-    <HeroWrap id="top">
-      <PlanetBackdrop aria-hidden="true">
-        <svg
-          viewBox="0 0 1440 886"
-          fill="none"
-          preserveAspectRatio="xMaxYMid slice"
-        >
-          <defs>
-            {/* Outer atmospheric corona radiating into space around the lit upper-left limb */}
-            <radialGradient
-              id="planetCorona"
-              cx="1040"
-              cy="520"
-              r="620"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#9ee86b" stopOpacity="0.24" />
-              <stop offset="34%" stopColor="#55c6b1" stopOpacity="0.11" />
-              <stop offset="68%" stopColor="#1b4d47" stopOpacity="0.04" />
-              <stop offset="100%" stopColor="#080d12" stopOpacity="0" />
-            </radialGradient>
-
-            {/* Planet body: deep obsidian sphere occluding the background grid */}
-            <radialGradient
-              id="planetBody"
-              cx="1340"
-              cy="920"
-              r="780"
-              fx="1020"
-              fy="500"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#04080b" stopOpacity="0.99" />
-              <stop offset="72%" stopColor="#060b10" stopOpacity="0.98" />
-              <stop offset="92%" stopColor="#081116" stopOpacity="0.97" />
-              <stop offset="100%" stopColor="#0c1c1e" stopOpacity="0.96" />
-            </radialGradient>
-
-            {/* Inner atmospheric scattering crescent localized near the 10:30 hotspot */}
-            <radialGradient
-              id="planetInnerMist"
-              cx="880"
-              cy="430"
-              r="340"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#b5ed68" stopOpacity="0.09" />
-              <stop offset="50%" stopColor="#55c6b1" stopOpacity="0.035" />
-              <stop offset="100%" stopColor="#05090d" stopOpacity="0" />
-            </radialGradient>
-
-            {/* Crescent rim gradient peaking along 10-11 o'clock and fading cleanly before bottom */}
-            <linearGradient
-              id="planetRimGrad"
-              x1="600"
-              y1="780"
-              x2="1440"
-              y2="140"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#55c6b1" stopOpacity="0" />
-              <stop offset="16%" stopColor="#6cd278" stopOpacity="0.34" />
-              <stop offset="46%" stopColor="#d9ff96" stopOpacity="0.98" />
-              <stop offset="68%" stopColor="#b5ed68" stopOpacity="0.62" />
-              <stop offset="86%" stopColor="#55c6b1" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#55c6b1" stopOpacity="0" />
-            </linearGradient>
-
-            <linearGradient id="planetBottomFade" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#080d12" stopOpacity="0" />
-              <stop offset="74%" stopColor="#080d12" stopOpacity="0" />
-              <stop offset="96%" stopColor="#080d12" stopOpacity="0.92" />
-              <stop offset="100%" stopColor="#080d12" stopOpacity="1" />
-            </linearGradient>
-
-            <clipPath id="planetDiskClip">
-              <circle cx="1340" cy="920" r="780" />
-            </clipPath>
-
-            <filter
-              id="planetOuterBloom"
-              x="-25%"
-              y="-25%"
-              width="150%"
-              height="150%"
-            >
-              <feGaussianBlur stdDeviation="34" />
-            </filter>
-            <filter
-              id="planetRimBlur"
-              x="-20%"
-              y="-20%"
-              width="140%"
-              height="140%"
-            >
-              <feGaussianBlur stdDeviation="11" />
-            </filter>
-            <filter
-              id="planetRimSharp"
-              x="-20%"
-              y="-20%"
-              width="140%"
-              height="140%"
-            >
-              <feGaussianBlur stdDeviation="2.2" />
-            </filter>
-          </defs>
-
-          {/* Space ambient corona behind and around the upper-left limb */}
-          <rect width="1440" height="886" fill="url(#planetCorona)" />
-
-          {/* Wide soft atmospheric halo outside the sphere */}
-          <circle
-            cx="1340"
-            cy="920"
-            r="786"
-            stroke="url(#planetRimGrad)"
-            strokeWidth="44"
-            opacity="0.36"
-            filter="url(#planetOuterBloom)"
-          />
-
-          {/* Solid dark planet sphere occluding the background grid */}
-          <circle cx="1340" cy="920" r="780" fill="url(#planetBody)" />
-
-          {/* Subtle atmospheric scatter inside the lit upper-left edge of the sphere */}
-          <g clipPath="url(#planetDiskClip)">
-            <circle cx="890" cy="440" r="480" fill="url(#planetInnerMist)" />
-          </g>
-
-          {/* Soft glowing horizon rim */}
-          <circle
-            cx="1340"
-            cy="920"
-            r="780"
-            stroke="url(#planetRimGrad)"
-            strokeWidth="14"
-            opacity="0.52"
-            filter="url(#planetRimBlur)"
-          />
-
-          {/* Crisp luminous crescent edge */}
-          <circle
-            cx="1340"
-            cy="920"
-            r="780"
-            stroke="url(#planetRimGrad)"
-            strokeWidth="3.2"
-            opacity="0.88"
-            filter="url(#planetRimSharp)"
-          />
-
-          {/* Razor-sharp bright limb core */}
-          <circle
-            cx="1340"
-            cy="920"
-            r="780"
-            stroke="url(#planetRimGrad)"
-            strokeWidth="1.2"
-            opacity="0.95"
-          />
-
-          {/* Seamless bottom fade into --night */}
-          <rect width="1440" height="886" fill="url(#planetBottomFade)" />
-        </svg>
-      </PlanetBackdrop>
-
+    <HeroWrap id="top" ref={heroRef}>
       <HeroStage>
         <Reveal>
           <TopMetaBar>
@@ -699,47 +739,172 @@ const HeroDesk = () => {
         </Reveal>
 
         <DisplayZone>
-          <Reveal delay={0.04}>
-            <DisplayTitle>
+          <DisplayTitle
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { y: titleY, opacity: titleOpacity }
+            }
+          >
+            <TitleLineMotion {...enterLine(0.04)}>
               <WordConnect>
-                {profile.headlinePrefix?.trim() || "Connecting"}
+                {pickLang(profile.headlinePrefix, lang).trim()}
               </WordConnect>
+            </TitleLineMotion>
 
-              <WordSystems>
-                Systems<span className="comma">,</span>
+            <TitleLineMotion {...enterLine(0.11)}>
+              <WordSystems
+                style={prefersReducedMotion ? undefined : { x: systemsX }}
+              >
+                {lang === "id" ? "Sistem" : "Systems"}
+                <span className="comma">,</span>
               </WordSystems>
+            </TitleLineMotion>
 
-              <TitleLineRow>
-                <WordDesign>Design,</WordDesign>
-                <WordAnd>and</WordAnd>
+            <TitleLineMotion {...enterLine(0.18)}>
+              <TitleLineRow
+                style={prefersReducedMotion ? undefined : { x: designX }}
+              >
+                <WordDesign>{lang === "id" ? "Desain," : "Design,"}</WordDesign>
+                <WordAnd>{lang === "id" ? "dan" : "and"}</WordAnd>
               </TitleLineRow>
+            </TitleLineMotion>
 
-              <CodeLineRow>
+            <TitleLineMotion {...enterLine(0.25)}>
+              <CodeLineRow
+                style={prefersReducedMotion ? undefined : { x: codeX }}
+              >
                 <WordCode>
-                  Code<span className="dot">.</span>
+                  {lang === "id" ? "Kode" : "Code"}
+                  <span className="dot">.</span>
                 </WordCode>
-                <CodeFadeRule aria-hidden="true" />
+                <CodeFadeRule
+                  aria-hidden="true"
+                  initial={prefersReducedMotion ? false : { scaleX: 0, opacity: 0 }}
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : { scaleX: 1, opacity: 1 }
+                  }
+                  transition={{
+                    duration: 0.65,
+                    delay: 0.34,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                />
               </CodeLineRow>
-            </DisplayTitle>
-          </Reveal>
+            </TitleLineMotion>
+          </DisplayTitle>
+
+          <InteractiveCol
+            onPointerMove={handleDeckPointer}
+            onPointerLeave={resetDeckPointer}
+          >
+            <StampBadge aria-hidden="true">
+              <svg className="ring" viewBox="0 0 120 120">
+                <defs>
+                  <path
+                    id="heroStampCircle"
+                    d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+                  />
+                </defs>
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="56"
+                  fill="none"
+                  stroke="var(--stroke)"
+                  strokeDasharray="2 4"
+                />
+                <text
+                  fill="currentColor"
+                  fontSize="8.5"
+                  fontFamily="IBM Plex Mono, monospace"
+                  letterSpacing="2.4"
+                >
+                  <textPath href="#heroStampCircle">
+                    SURABAYA · EAST JAVA · IT GENERALIST ·
+                  </textPath>
+                </text>
+              </svg>
+              <span className="center">FS</span>
+            </StampBadge>
+
+            <DeckWrap
+              aria-label={
+                lang === "id" ? "Sorotan disiplin inti" : "Core discipline highlights"
+              }
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { rotateX, rotateY }
+              }
+            >
+              {myData.heroDeck.map((card) => {
+                const isActive = focusedCard === card.id;
+                return (
+                  <DeckCard
+                    key={card.id}
+                    href={card.href}
+                    $tilt={card.tilt}
+                    $active={isActive}
+                    onMouseEnter={() => setFocusedCard(card.id)}
+                    onFocus={() => setFocusedCard(card.id)}
+                  >
+                    <CardTop>
+                      <span className="code">{card.code}</span>
+                      <span className="meta">{card.meta}</span>
+                    </CardTop>
+                    <CardTitleRow>
+                      <strong>{pickLang(card.title, lang)}</strong>
+                      <span className="arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </CardTitleRow>
+                    <CardNote>{pickLang(card.note, lang)}</CardNote>
+                  </DeckCard>
+                );
+              })}
+            </DeckWrap>
+          </InteractiveCol>
         </DisplayZone>
 
         <Reveal delay={0.08}>
-          <EditorialSubRow>
+          <EditorialSubRow
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { y: subY, opacity: subOpacity }
+            }
+          >
             <SpecGroup>
               <SubSpec $divided>
-                <span className="label">CORE DISCIPLINES</span>
+                <span className="label">
+                  {lang === "id" ? "DISIPLIN INTI" : "CORE DISCIPLINES"}
+                </span>
                 <strong>IT Ops · Cloud · UI/UX · Web</strong>
-                <small>Infrastructure to shipped interfaces</small>
+                <small>
+                  {lang === "id"
+                    ? "Dari infrastruktur hingga antarmuka rilis"
+                    : "Infrastructure to shipped interfaces"}
+                </small>
               </SubSpec>
 
               <SubSpec $align="right">
-                <span className="label">PORTFOLIO BRIEF</span>
+                <span className="label">
+                  {lang === "id" ? "RINGKASAN PORTOFOLIO" : "PORTFOLIO BRIEF"}
+                </span>
                 <a className="brief-link" href="#about">
-                  <span>Read 01 About</span>
+                  <span>
+                    {lang === "id" ? "Baca 01 Tentang" : "Read 01 About"}
+                  </span>
                   <span aria-hidden="true">→</span>
                 </a>
-                <small>4 chapters · 2018 – Present</small>
+                <small>
+                  {lang === "id"
+                    ? "4 bab · 2018 – Sekarang"
+                    : "4 chapters · 2018 – Present"}
+                </small>
               </SubSpec>
             </SpecGroup>
           </EditorialSubRow>
@@ -748,7 +913,13 @@ const HeroDesk = () => {
 
       <BottomDock>
         <Reveal delay={0.12}>
-          <ContextStrip>
+          <ContextStrip
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { y: stripY, opacity: stripOpacity }
+            }
+          >
             <ActiveDeskCell>
               <DeskIcon aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -761,19 +932,23 @@ const HeroDesk = () => {
                 </svg>
               </DeskIcon>
               <DeskMain>
-                <span>ACTIVE ASSIGNMENT · FULL-TIME</span>
+                <span>
+                  {lang === "id"
+                    ? "PERAN AKTIF · PENUH WAKTU"
+                    : "ACTIVE ASSIGNMENT · FULL-TIME"}
+                </span>
                 <strong>{profile.currentRole}</strong>
                 <span>
-                  {profile.currentCompany} · {profile.currentMode}
+                  {profile.currentCompany} · {pickLang(profile.currentMode, lang)}
                 </span>
               </DeskMain>
             </ActiveDeskCell>
 
             {myData.telemetry.map((item) => (
-              <MetricCell key={item.label} $accent={item.accent}>
-                <span className="label">{item.label}</span>
-                <strong>{item.value}</strong>
-                <small>{item.sub}</small>
+              <MetricCell key={pickLang(item.label, "en")} $accent={item.accent}>
+                <span className="label">{pickLang(item.label, lang)}</span>
+                <strong>{pickLang(item.value, lang)}</strong>
+                <small>{pickLang(item.sub, lang)}</small>
               </MetricCell>
             ))}
           </ContextStrip>
@@ -786,7 +961,11 @@ const HeroDesk = () => {
         >
           <StoryStatus>
             <i aria-hidden="true" />
-            <span>CH.00 // PORTFOLIO OVERVIEW · 4 CHAPTERS</span>
+            <span>
+              {lang === "id"
+                ? "CH.00 // RINGKASAN PORTOFOLIO · 4 BAB"
+                : "CH.00 // PORTFOLIO OVERVIEW · 4 CHAPTERS"}
+            </span>
           </StoryStatus>
 
           <ScrollCue href="#about">
@@ -797,7 +976,7 @@ const HeroDesk = () => {
           <QuickChapters aria-label="Jump to chapters">
             {myData.navigation.map((item) => (
               <a key={item.href} href={item.href}>
-                {item.index} {item.label}
+                {item.index} {pickLang(item.label, lang)}
               </a>
             ))}
           </QuickChapters>

@@ -1,84 +1,46 @@
+/* eslint-disable react/prop-types */
+import { useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import styled from "styled-components";
 import { myData } from "../assets/data";
-import { Reveal } from "../utils/Reveal";
 import IconGithub from "../assets/icons/github";
 import IconLinkedin from "../assets/icons/linkedin";
 import IconInstagram from "../assets/icons/instagram";
+import { pickLang } from "../utils/i18n";
+import ScrollChapterBridge from "./ScrollChapterBridge";
 
 const Section = styled.footer`
+  position: relative;
   display: flex;
   flex-direction: column;
-  scroll-margin-top: 76px;
-  padding: clamp(52px, 6.5vh, 76px) 0 clamp(56px, 7vh, 88px);
-`;
-
-const SectionHeading = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 18px;
-  margin-bottom: clamp(22px, 3vh, 32px);
-  flex-wrap: wrap;
-`;
-
-const HeadingLeft = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`;
-
-const SectionIndex = styled.span`
-  border-right: 1px solid var(--stroke-strong);
-  color: var(--lime);
-  font: 14px var(--mono);
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  padding-right: 12px;
-`;
-
-const Eyebrow = styled.div`
-  color: rgb(140, 156, 160);
-  font: 11px var(--mono);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-`;
-
-const Title = styled.h2`
-  color: rgb(220, 228, 225);
-  margin-top: 3px;
-  font: 400 22px var(--serif);
+  scroll-margin-top: 86px;
+  padding: clamp(56px, 7.5vh, 96px) 0 clamp(72px, 9vh, 112px);
 `;
 
 const Meta = styled.span`
   font: 12px var(--mono);
-  color: rgb(126, 142, 148);
-`;
-
-const TopHairline = styled.div`
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(181, 237, 104, 0.42),
-    rgba(85, 198, 177, 0.25) 40%,
-    var(--stroke) 75%,
-    transparent
-  );
+  color: var(--dim);
 `;
 
 const FooterStage = styled.div`
   width: 100%;
-  padding: clamp(28px, 4.5vh, 52px) 0 clamp(32px, 5vh, 56px);
+  padding: clamp(40px, 6vh, 72px) 0 clamp(44px, 6.5vh, 76px);
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.9fr);
-  gap: clamp(32px, 5vw, 80px);
-  align-items: end;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
 
-  @media (max-width: 860px) {
+  @media (max-width: 940px) {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 32px;
   }
+`;
+
+const LeftStack = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
 `;
 
 const StatementBlock = styled.div`
@@ -89,7 +51,7 @@ const StatementBlock = styled.div`
   min-width: 0;
 `;
 
-const OpenKicker = styled.span`
+const OpenKicker = styled(motion.span)`
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -99,13 +61,13 @@ const OpenKicker = styled.span`
   line-height: 1.25;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: rgb(168, 182, 185);
+  color: var(--muted);
 
   &::before {
     content: "";
     width: 18px;
     height: 1px;
-    background: rgba(85, 198, 177, 0.7);
+    background: rgba(var(--teal-rgb), 0.7);
   }
 `;
 
@@ -116,7 +78,7 @@ const FocusedRow = styled.div`
   gap: clamp(14px, 2vw, 28px);
 `;
 
-const FocusedWord = styled.span`
+const FocusedWord = styled(motion.span)`
   display: inline-block;
   padding-left: 0.1em;
   font-family: var(--serif);
@@ -126,18 +88,19 @@ const FocusedWord = styled.span`
   line-height: 0.94;
   letter-spacing: -0.03em;
   color: var(--lime);
-  text-shadow: 0 0 36px rgba(181, 237, 104, 0.18);
+  text-shadow: var(--title-glow);
 `;
 
-const AccentRule = styled.span`
+const AccentRule = styled(motion.span)`
   flex: 1;
   max-width: clamp(90px, 16vw, 240px);
   height: 1px;
   margin-top: 0.2em;
+  transform-origin: left center;
   background: linear-gradient(
     90deg,
-    rgba(181, 237, 104, 0.78),
-    rgba(85, 198, 177, 0.2) 60%,
+    rgba(var(--gold-rgb), 0.78),
+    rgba(var(--teal-rgb), 0.2) 60%,
     transparent
   );
 
@@ -146,29 +109,29 @@ const AccentRule = styled.span`
   }
 `;
 
-const CollabHeadline = styled.h3`
+const CollabHeadline = styled(motion.h3)`
   padding-left: clamp(0px, 2.8vw, 44px);
   font-family: var(--sans);
   font-weight: 600;
-  font-size: clamp(28px, 3.6vw, 52px);
+  font-size: clamp(28px, 3.6vw, 50px);
   line-height: 1.05;
   letter-spacing: -0.035em;
-  color: rgb(230, 238, 235);
+  color: var(--text-strong);
 
   @media (max-width: 860px) {
     padding-left: 0;
   }
 `;
 
-const RoleByline = styled.p`
-  margin-top: clamp(10px, 1.4vh, 16px);
-  color: rgb(156, 171, 175);
+const RoleByline = styled(motion.p)`
+  margin-top: clamp(8px, 1.2vh, 14px);
+  color: var(--muted);
   font-size: 13.5px;
   line-height: 1.6;
   max-width: 56ch;
 `;
 
-const ChannelIndex = styled.div`
+const ChannelIndex = styled(motion.div)`
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -185,47 +148,27 @@ const DirectoryLabel = styled.span`
 const ChannelList = styled.div`
   display: flex;
   flex-direction: column;
-
-  &:hover a:not(:hover) {
-    opacity: 0.42;
-  }
-
-  @media (max-width: 600px) {
-    &:hover a:not(:hover) {
-      opacity: 1;
-    }
-  }
 `;
 
-const ChannelLink = styled.a`
+const ChannelRow = styled.div`
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding: 13px 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--stroke);
-  transition: opacity 0.2s ease, border-color 0.2s ease;
 
   &:first-child {
     border-top: 1px solid var(--stroke);
   }
-
-  &:hover {
-    border-bottom-color: rgba(181, 237, 104, 0.45);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--lime);
-    outline-offset: 4px;
-  }
 `;
 
-const ChannelName = styled.span`
+const ChannelAnchor = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 10px;
   font: 400 18px var(--serif);
-  color: rgb(224, 232, 229);
+  color: var(--text-strong);
   transition: color 0.18s ease, transform 0.18s ease;
 
   svg {
@@ -233,36 +176,190 @@ const ChannelName = styled.span`
     flex-shrink: 0;
   }
 
-  ${ChannelLink}:hover & {
+  &:hover {
     color: var(--lime);
-    transform: translateX(4px);
+    transform: translateX(3px);
   }
 `;
 
-const ChannelHandle = styled.span`
+const ChannelActions = styled.div`
   display: inline-flex;
   align-items: center;
   gap: 8px;
+`;
+
+const CopyBadge = styled.button`
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid
+    ${({ $copied }) =>
+      $copied ? "rgba(var(--gold-rgb), 0.55)" : "var(--stroke)"};
+  background: ${({ $copied }) =>
+    $copied ? "rgba(var(--gold-rgb), 0.12)" : "var(--surface-subtle)"};
   font: 11px var(--mono);
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  transition: color 0.18s ease;
+  color: ${({ $copied }) => ($copied ? "var(--lime)" : "var(--muted)")};
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease,
+    background-color 0.16s ease;
 
-  span.arrow {
-    display: inline-block;
-    transition: transform 0.18s ease;
-  }
-
-  ${ChannelLink}:hover & {
+  &:hover {
+    border-color: rgba(var(--gold-rgb), 0.45);
     color: var(--lime);
-  }
-
-  ${ChannelLink}:hover & span.arrow {
-    transform: translate(2px, -2px);
   }
 `;
 
-const FootBar = styled.div`
+const BriefCard = styled.form`
+  border-radius: 14px;
+  border: 1px solid var(--nav-border);
+  background: var(--nav-bg);
+  backdrop-filter: blur(12px);
+  padding: clamp(18px, 2.5vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--nav-shadow);
+`;
+
+const BriefHead = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  span.kicker {
+    font: 11px var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  h4 {
+    font: 500 19px/1.2 var(--serif);
+    font-style: italic;
+    color: var(--text-strong);
+  }
+
+  p {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+`;
+
+const FieldGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label.group-lbl {
+    font: 10.5px var(--mono);
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+`;
+
+const ChipGroup = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+`;
+
+const ToggleChip = styled.button`
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid
+    ${({ $selected }) =>
+      $selected ? "rgba(var(--gold-rgb), 0.55)" : "var(--stroke-strong)"};
+  background: ${({ $selected }) =>
+    $selected ? "var(--nav-pill-bg)" : "var(--surface-subtle)"};
+  font: 11.5px var(--mono);
+  color: ${({ $selected }) => ($selected ? "var(--lime)" : "var(--text-soft)")};
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease,
+    color 0.16s ease;
+
+  &:hover {
+    border-color: rgba(var(--gold-rgb), 0.45);
+    color: var(--lime);
+  }
+`;
+
+const BriefInput = styled.input`
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--stroke-strong);
+  background: var(--surface-subtle);
+  font: 13px var(--sans);
+  color: var(--text-strong);
+  transition: border-color 0.18s ease;
+
+  &::placeholder {
+    color: var(--dim);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--lime);
+  }
+`;
+
+const PreviewBox = styled.pre`
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+  background: var(--surface-subtle);
+  font: 11.5px/1.6 var(--mono);
+  color: var(--text-soft);
+  white-space: pre-wrap;
+  word-break: break-word;
+`;
+
+const BriefActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+`;
+
+const CopyBriefBtn = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--lime);
+  color: var(--accent-ink);
+  font: 600 12px var(--mono);
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+
+  &:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+`;
+
+const LinkedInBtn = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke-strong);
+  font: 11.5px var(--mono);
+  color: var(--text-strong);
+  transition: border-color 0.16s ease, color 0.16s ease;
+
+  &:hover {
+    border-color: var(--lime);
+    color: var(--lime);
+  }
+`;
+
+const FootBar = styled(motion.div)`
   border-top: 1px solid var(--stroke);
   padding: 18px 0 0;
   display: flex;
@@ -281,92 +378,346 @@ const ICONS = {
   instagram: IconInstagram,
 };
 
-const Footer = () => {
+const copyToClipboard = async (text) => {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "absolute";
+  textarea.style.left = "-9999px";
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  document.body.removeChild(textarea);
+};
+
+const Footer = ({ lang = "en", bridge }) => {
+  const footerRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
   const profile = myData.biodata[0];
 
+  const [copiedKey, setCopiedKey] = useState("");
+  const [selectedScopes, setSelectedScopes] = useState(["app"]);
+  const [selectedStacks, setSelectedStacks] = useState(["Android", "React"]);
+  const [senderName, setSenderName] = useState("");
+  const [briefCopied, setBriefCopied] = useState(false);
+
+  const toggleItem = (list, setList, value) => {
+    setList(
+      list.includes(value) ? list.filter((x) => x !== value) : [...list, value]
+    );
+  };
+
+  const briefText = useMemo(() => {
+    const scopeLabels = myData.briefBuilder.scopes
+      .filter((s) => selectedScopes.includes(s.id))
+      .map((s) => pickLang(s.label, lang));
+    const scopeStr = scopeLabels.length
+      ? scopeLabels.join(", ")
+      : lang === "id"
+        ? "Diskusi umum"
+        : "General inquiry";
+    const stackStr = selectedStacks.length
+      ? selectedStacks.join(" · ")
+      : "Flexible";
+    const who = senderName.trim() || (lang === "id" ? "[Nama / Tim]" : "[Your Name / Team]");
+    if (lang === "id") {
+      return `Halo Fahrul,\nSaya ${who} ingin berdiskusi tentang: ${scopeStr}.\nFokus teknologi: ${stackStr}.`;
+    }
+    return `Hi Fahrul,\nI'm ${who} reaching out regarding: ${scopeStr}.\nTarget stack: ${stackStr}.`;
+  }, [lang, selectedScopes, selectedStacks, senderName]);
+
+  const handleCopyHandle = async (key, handle) => {
+    try {
+      await copyToClipboard(`@${handle}`);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey(""), 1800);
+    } catch {
+      // Ignore clipboard errors in restricted contexts.
+    }
+  };
+
+  const handleCopyBrief = async (e) => {
+    e.preventDefault();
+    try {
+      await copyToClipboard(briefText);
+      setBriefCopied(true);
+      window.setTimeout(() => setBriefCopied(false), 2200);
+    } catch {
+      // Ignore clipboard errors in restricted contexts.
+    }
+  };
+
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ["start 94%", "end 98%"],
+  });
+
+  const kickerX = useTransform(scrollYProgress, [0.06, 0.6], [-24, 0]);
+  const kickerOpacity = useTransform(scrollYProgress, [0.04, 0.52], [0.2, 1]);
+  const focusedX = useTransform(scrollYProgress, [0.1, 0.72], [-34, 0]);
+  const focusedScale = useTransform(scrollYProgress, [0.1, 0.72], [0.92, 1]);
+  const accentRuleScale = useTransform(scrollYProgress, [0.18, 0.78], [0.08, 1]);
+  const headlineX = useTransform(scrollYProgress, [0.16, 0.78], [28, 0]);
+  const headlineY = useTransform(scrollYProgress, [0.16, 0.78], [22, 0]);
+  const channelY = useTransform(scrollYProgress, [0.18, 0.86], [36, 0]);
+  const channelOpacity = useTransform(scrollYProgress, [0.14, 0.78], [0.18, 1]);
+  const footOpacity = useTransform(scrollYProgress, [0.4, 0.96], [0.25, 1]);
+  const footY = useTransform(scrollYProgress, [0.4, 0.96], [14, 0]);
+
   return (
-    <Section id="contact">
-      <Reveal>
-        <SectionHeading>
-          <HeadingLeft>
-            <SectionIndex>04</SectionIndex>
-            <div>
-              <Eyebrow>SIGNAL &amp; LINKS</Eyebrow>
-              <Title>Connect</Title>
-            </div>
-          </HeadingLeft>
-          <Meta>Surabaya, ID · WIB (UTC+7)</Meta>
-        </SectionHeading>
+    <Section id="contact" ref={footerRef}>
+      <ScrollChapterBridge
+        bridge={bridge || myData.storyBridges[3]}
+        lang={lang}
+        index="04"
+        eyebrow={lang === "id" ? "SINYAL & TAUTAN" : "SIGNAL & LINKS"}
+        title={lang === "id" ? "Hubungi Saya" : "Connect"}
+        rightSlot={<Meta>Surabaya, ID · WIB (UTC+7)</Meta>}
+      />
 
-        <TopHairline aria-hidden="true" />
-
-        <FooterStage>
+      <FooterStage>
+        <LeftStack>
           <StatementBlock>
-            <OpenKicker>Open for</OpenKicker>
+            <OpenKicker
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { x: kickerX, opacity: kickerOpacity }
+              }
+            >
+              {lang === "id" ? "Terbuka untuk" : "Open for"}
+            </OpenKicker>
             <FocusedRow>
-              <FocusedWord>focused</FocusedWord>
-              <AccentRule aria-hidden="true" />
+              <FocusedWord
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : { x: focusedX, scale: focusedScale, opacity: kickerOpacity }
+                }
+              >
+                {lang === "id" ? "kolaborasi" : "focused"}
+              </FocusedWord>
+              <AccentRule
+                aria-hidden="true"
+                style={
+                  prefersReducedMotion ? undefined : { scaleX: accentRuleScale }
+                }
+              />
             </FocusedRow>
-            <CollabHeadline>
-              engineering &amp; IT collaborations.
+            <CollabHeadline
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { x: headlineX, y: headlineY, opacity: channelOpacity }
+              }
+            >
+              {lang === "id"
+                ? "rekayasa perangkat lunak & TI."
+                : "engineering & IT collaborations."}
             </CollabHeadline>
-            <RoleByline>
+            <RoleByline
+              style={
+                prefersReducedMotion ? undefined : { opacity: channelOpacity }
+              }
+            >
               {profile.currentRole} at {profile.currentCompany} ·{" "}
               {profile.location}
             </RoleByline>
           </StatementBlock>
 
-          <ChannelIndex>
-            <DirectoryLabel>Direct Channels</DirectoryLabel>
+          <ChannelIndex
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { y: channelY, opacity: channelOpacity }
+            }
+          >
+            <DirectoryLabel>
+              {lang === "id"
+                ? "Kanal Langsung · Klik untuk salin handle"
+                : "Direct Channels · Click to copy handle"}
+            </DirectoryLabel>
             <ChannelList>
               {myData.socials.map((soc) => {
                 const Icon = ICONS[soc.key];
+                const isCopied = copiedKey === soc.key;
                 return (
-                  <ChannelLink
-                    key={soc.key}
-                    href={soc.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <ChannelName>
+                  <ChannelRow key={soc.key}>
+                    <ChannelAnchor
+                      href={soc.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                       <Icon height="15px" width="15px" />
                       <span>{soc.label}</span>
-                    </ChannelName>
-                    <ChannelHandle>
-                      <span>@{soc.handle}</span>
-                      <span className="arrow" aria-hidden="true">
+                    </ChannelAnchor>
+                    <ChannelActions>
+                      <CopyBadge
+                        type="button"
+                        $copied={isCopied}
+                        onClick={() => handleCopyHandle(soc.key, soc.handle)}
+                      >
+                        {isCopied
+                          ? lang === "id"
+                            ? "Tersalin ✓"
+                            : "Copied ✓"
+                          : `@${soc.handle}`}
+                      </CopyBadge>
+                      <a
+                        href={soc.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Open ${soc.label}`}
+                      >
                         ↗
-                      </span>
-                    </ChannelHandle>
-                  </ChannelLink>
+                      </a>
+                    </ChannelActions>
+                  </ChannelRow>
                 );
               })}
-              <ChannelLink
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <ChannelName>
+              <ChannelRow>
+                <ChannelAnchor
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   <span>Resume PDF</span>
-                </ChannelName>
-                <ChannelHandle>
-                  <span>DOC</span>
-                  <span className="arrow" aria-hidden="true">
+                </ChannelAnchor>
+                <ChannelActions>
+                  <Meta>DOC</Meta>
+                  <a
+                    href={profile.resumeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Open Resume PDF"
+                  >
                     ↗
-                  </span>
-                </ChannelHandle>
-              </ChannelLink>
+                  </a>
+                </ChannelActions>
+              </ChannelRow>
             </ChannelList>
           </ChannelIndex>
-        </FooterStage>
+        </LeftStack>
 
-        <FootBar>
-          <span>
-            FAHRUL SETIAWAN · BUILT WITH REACT, VITE &amp; STYLED-COMPONENTS
-          </span>
-          <span>DEPLOYED ON VERCEL</span>
-        </FootBar>
-      </Reveal>
+        <BriefCard onSubmit={handleCopyBrief}>
+          <BriefHead>
+            <span className="kicker">
+              {lang === "id" ? "PEMBUAT BRIEF 10 DETIK" : "10-SECOND BRIEF BUILDER"}
+            </span>
+            <h4>
+              {lang === "id"
+                ? "Siapkan pesan kolaborasi cepat."
+                : "Assemble a quick intro note."}
+            </h4>
+            <p>
+              {lang === "id"
+                ? "Pilih kebutuhan dan teknologi, lalu salin ke clipboard."
+                : "Pick what you need, then copy your ready-to-send note."}
+            </p>
+          </BriefHead>
+
+          <FieldGroup>
+            <label className="group-lbl">
+              {lang === "id" ? "KEBUTUHAN" : "SCOPE"}
+            </label>
+            <ChipGroup>
+              {myData.briefBuilder.scopes.map((sc) => {
+                const selected = selectedScopes.includes(sc.id);
+                return (
+                  <ToggleChip
+                    key={sc.id}
+                    type="button"
+                    $selected={selected}
+                    aria-pressed={selected}
+                    onClick={() =>
+                      toggleItem(selectedScopes, setSelectedScopes, sc.id)
+                    }
+                  >
+                    {pickLang(sc.label, lang)}
+                  </ToggleChip>
+                );
+              })}
+            </ChipGroup>
+          </FieldGroup>
+
+          <FieldGroup>
+            <label className="group-lbl">
+              {lang === "id" ? "FOKUS STACK" : "TARGET STACK"}
+            </label>
+            <ChipGroup>
+              {myData.briefBuilder.stacks.map((st) => {
+                const selected = selectedStacks.includes(st);
+                return (
+                  <ToggleChip
+                    key={st}
+                    type="button"
+                    $selected={selected}
+                    aria-pressed={selected}
+                    onClick={() =>
+                      toggleItem(selectedStacks, setSelectedStacks, st)
+                    }
+                  >
+                    {st}
+                  </ToggleChip>
+                );
+              })}
+            </ChipGroup>
+          </FieldGroup>
+
+          <FieldGroup>
+            <label className="group-lbl" htmlFor="brief-sender-name">
+              {lang === "id" ? "NAMA / PERUSAHAAN" : "YOUR NAME / TEAM"}
+            </label>
+            <BriefInput
+              id="brief-sender-name"
+              type="text"
+              value={senderName}
+              onChange={(e) => setSenderName(e.target.value)}
+              placeholder={
+                lang === "id" ? "Mis. Tim Engineering" : "E.g. Engineering Team"
+              }
+            />
+          </FieldGroup>
+
+          <PreviewBox aria-live="polite">{briefText}</PreviewBox>
+
+          <BriefActions>
+            <CopyBriefBtn type="submit">
+              {briefCopied
+                ? lang === "id"
+                  ? "Brief Tersalin ✓"
+                  : "Brief Copied ✓"
+                : lang === "id"
+                  ? "Salin Brief →"
+                  : "Copy Brief →"}
+            </CopyBriefBtn>
+            <LinkedInBtn
+              href={profile.linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {lang === "id" ? "Kirim di LinkedIn ↗" : "Message on LinkedIn ↗"}
+            </LinkedInBtn>
+          </BriefActions>
+        </BriefCard>
+      </FooterStage>
+
+      <FootBar
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { opacity: footOpacity, y: footY }
+        }
+      >
+        <span>
+          FAHRUL SETIAWAN · BUILT WITH REACT, VITE &amp; STYLED-COMPONENTS
+        </span>
+        <span>DEPLOYED ON VERCEL</span>
+      </FootBar>
     </Section>
   );
 };
