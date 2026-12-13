@@ -12,6 +12,7 @@ import styled from "styled-components";
 import { myData } from "../assets/data";
 import IconGithub from "../assets/icons/github";
 import { pickLang } from "../utils/i18n";
+import FilterPills from "./FilterPills";
 import ScrollChapterBridge from "./ScrollChapterBridge";
 
 const Section = styled.section`
@@ -20,49 +21,6 @@ const Section = styled.section`
   flex-direction: column;
   scroll-margin-top: 86px;
   padding: clamp(56px, 7.5vh, 96px) 0 clamp(72px, 10vh, 128px);
-`;
-
-const FilterRow = styled.div`
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--stroke);
-`;
-
-const FilterTab = styled.button`
-  position: relative;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: ${({ $active }) => ($active ? "var(--lime)" : "var(--dim)")};
-  font: 11px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  z-index: 1;
-  transition: color 0.16s ease;
-
-  span.lbl {
-    position: relative;
-    z-index: 2;
-  }
-
-  &:hover {
-    color: ${({ $active }) => ($active ? "var(--lime)" : "var(--text-strong)")};
-  }
-`;
-
-const FilterActiveBg = styled(motion.span)`
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: var(--nav-pill-bg);
-  border: 1px solid var(--nav-pill-border);
-  z-index: 1;
 `;
 
 const StoryList = styled.div`
@@ -620,33 +578,13 @@ const Projects = ({ lang = "en", bridge }) => {
         eyebrow={lang === "id" ? "KARYA TERPASANG" : "SHIPPED PAYLOADS"}
         title={lang === "id" ? "Proyek Pilihan" : "Selected Projects"}
         rightSlot={
-          <FilterRow role="tablist" aria-label="Filter projects by category">
-            {PROJECT_FILTERS.map((tab) => {
-              const active = filter === tab;
-              return (
-                <FilterTab
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  $active={active}
-                  onClick={() => setFilter(tab)}
-                >
-                  {active ? (
-                    <FilterActiveBg
-                      layoutId="project-filter-pill"
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : { type: "spring", stiffness: 380, damping: 30 }
-                      }
-                    />
-                  ) : null}
-                  <span className="lbl">{tab}</span>
-                </FilterTab>
-              );
-            })}
-          </FilterRow>
+          <FilterPills
+            options={PROJECT_FILTERS}
+            value={filter}
+            onChange={setFilter}
+            layoutId="project-filter-pill"
+            ariaLabel="Filter projects by category"
+          />
         }
       />
 

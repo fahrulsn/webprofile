@@ -22,6 +22,12 @@ const PlanetStage = styled(motion.div)`
   height: max(196vh, calc(100vw * 1760 / 1440));
   will-change: transform;
 
+  @media (max-width: 760px) {
+    top: -20vh;
+    width: calc(100vw + min(125vw, 520px));
+    height: max(224vh, calc(100vw * 1760 / 1440));
+  }
+
   svg {
     width: 100%;
     height: 100%;

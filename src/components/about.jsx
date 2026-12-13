@@ -251,118 +251,6 @@ const BeatCopy = styled(motion.p)`
   }
 `;
 
-const CapabilityBlock = styled(motion.div)`
-  position: relative;
-  margin-top: clamp(24px, 3.5vh, 40px);
-  padding-top: clamp(36px, 5vh, 56px);
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-`;
-
-const CapRule = styled(motion.div)`
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  transform-origin: left center;
-  background: linear-gradient(
-    90deg,
-    rgba(var(--gold-rgb), 0.42),
-    var(--stroke-strong) 55%,
-    transparent
-  );
-`;
-
-const CapHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-
-  h4 {
-    font: 400 clamp(20px, 2.2vw, 26px) var(--serif);
-    color: var(--text-strong);
-  }
-
-  span {
-    font: 11px var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
-`;
-
-const DomainGrid = styled(motion.div)`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 40px;
-
-  @media (max-width: 620px) {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-`;
-
-const DomainItem = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--stroke);
-
-  span.domain {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font: 11px var(--mono);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: ${({ $active }) => ($active ? "var(--lime)" : "var(--dim)")};
-  }
-
-  span.domain i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--lime);
-    box-shadow: 0 0 7px rgba(var(--gold-rgb), 0.8);
-  }
-
-  strong {
-    font-family: ${({ $active }) => ($active ? "var(--serif)" : "var(--sans)")};
-    font-style: ${({ $active }) => ($active ? "italic" : "normal")};
-    font-weight: ${({ $active }) => ($active ? 400 : 500)};
-    font-size: ${({ $active }) => ($active ? "20px" : "15.5px")};
-    color: ${({ $active }) =>
-      $active ? "var(--text-strong)" : "var(--text-soft)"};
-  }
-`;
-
-const StackStream = styled(motion.p)`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 16px;
-  font: 12px / 1.8 var(--mono);
-  color: var(--muted);
-`;
-
-const StackToken = styled.span`
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  color: ${({ $hot }) => ($hot ? "var(--lime)" : "var(--text-soft)")};
-
-  small {
-    font-size: 10px;
-    color: ${({ $hot }) => ($hot ? "var(--teal)" : "var(--dim)")};
-    text-transform: uppercase;
-  }
-`;
-
 const CHAPTER_STAGES = {
   en: ["IT Foundations", "Cloud & Canvas", "Generalist Craft"],
   id: ["Fondasi TI", "Cloud & Kanvas", "Keahlian Generalis"],
@@ -423,28 +311,18 @@ const StoryBeat = ({ code, item, index, isLast, onEnter, lang }) => {
 
 const About = ({ lang = "en", bridge }) => {
   const sectionRef = useRef(null);
-  const capRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
   const [activeBeat, setActiveBeat] = useState(0);
 
   const profile = myData.biodata[0];
-  const { chapters, paragraphs, capabilities, coreChips } = myData.about;
+  const { chapters, paragraphs } = myData.about;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start 75%", "end 35%"],
   });
 
-  const { scrollYProgress: capProgress } = useScroll({
-    target: capRef,
-    offset: ["start 92%", "end 45%"],
-  });
-
   const spineScale = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
-  const capRuleScale = useTransform(capProgress, [0, 0.5], [0.06, 1]);
-  const capOpacity = useTransform(capProgress, [0, 0.42], [0.18, 1]);
-  const domainsY = useTransform(capProgress, [0, 0.55], [32, 0]);
-  const stackY = useTransform(capProgress, [0.1, 0.7], [24, 0]);
 
   return (
     <Section id="about" ref={sectionRef}>
@@ -455,8 +333,8 @@ const About = ({ lang = "en", bridge }) => {
         eyebrow={lang === "id" ? "KONTEKS UTAMA" : "CONTEXT FIRST"}
         title={
           lang === "id"
-            ? "Latar Belakang & Kapabilitas"
-            : "Background & Capabilities"
+            ? "Latar Belakang & Perjalanan"
+            : "Background & Journey"
         }
         rightSlot={
           <SectionMeta>
@@ -523,66 +401,19 @@ const About = ({ lang = "en", bridge }) => {
           </AnchorFooter>
         </StickyAnchor>
 
-        <div>
-          <NarrativeStream>
-            {paragraphs.map((item, idx) => (
-              <StoryBeat
-                key={chapters[idx]}
-                code={chapters[idx]}
-                item={item}
-                index={idx}
-                isLast={idx === paragraphs.length - 1}
-                onEnter={setActiveBeat}
-                lang={lang}
-              />
-            ))}
-          </NarrativeStream>
-
-          <CapabilityBlock
-            ref={capRef}
-            style={prefersReducedMotion ? undefined : { opacity: capOpacity }}
-          >
-            <CapRule
-              aria-hidden="true"
-              style={prefersReducedMotion ? undefined : { scaleX: capRuleScale }}
+        <NarrativeStream>
+          {paragraphs.map((item, idx) => (
+            <StoryBeat
+              key={chapters[idx]}
+              code={chapters[idx]}
+              item={item}
+              index={idx}
+              isLast={idx === paragraphs.length - 1}
+              onEnter={setActiveBeat}
+              lang={lang}
             />
-            <CapHeader>
-              <h4>
-                {lang === "id" ? "Indeks Kapabilitas" : "Capability Index"}
-              </h4>
-              <span>
-                {lang === "id"
-                  ? "4 Domain · Aktif: Android & VB.NET"
-                  : "4 Domains · Active: Android & VB.NET"}
-              </span>
-            </CapHeader>
-
-            <DomainGrid style={prefersReducedMotion ? undefined : { y: domainsY }}>
-              {capabilities.map((cap) => (
-                <DomainItem key={cap.domain} $active={cap.active}>
-                  <span className="domain">
-                    {cap.active && <i aria-hidden="true" />}
-                    {cap.domain}
-                  </span>
-                  <strong>{cap.focus}</strong>
-                </DomainItem>
-              ))}
-            </DomainGrid>
-
-            <StackStream
-              aria-label="Core technical stack"
-              style={prefersReducedMotion ? undefined : { y: stackY }}
-            >
-              {coreChips.map((chip, idx) => (
-                <StackToken key={chip.name} $hot={chip.hot}>
-                  <span>{chip.name}</span>
-                  <small>{chip.level}</small>
-                  {idx < coreChips.length - 1 ? <small aria-hidden="true">·</small> : null}
-                </StackToken>
-              ))}
-            </StackStream>
-          </CapabilityBlock>
-        </div>
+          ))}
+        </NarrativeStream>
       </StoryGrid>
     </Section>
   );

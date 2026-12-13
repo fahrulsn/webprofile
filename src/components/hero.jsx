@@ -31,6 +31,12 @@ const HeroWrap = styled.section`
   justify-content: space-between;
   gap: clamp(18px, 2.8vh, 32px);
   padding: clamp(22px, 3vh, 34px) 0 clamp(32px, 4.5vh, 56px);
+
+  @media (max-width: 700px) {
+    min-height: auto;
+    gap: 14px;
+    padding: 10px 0 24px;
+  }
 `;
 
 const HeroStage = styled.div`
@@ -41,6 +47,10 @@ const HeroStage = styled.div`
   flex-direction: column;
   justify-content: space-between;
   gap: clamp(20px, 3vh, 34px);
+
+  @media (max-width: 700px) {
+    gap: 12px;
+  }
 `;
 
 const TopMetaBar = styled.div`
@@ -52,6 +62,11 @@ const TopMetaBar = styled.div`
   flex-wrap: wrap;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--stroke);
+
+  @media (max-width: 600px) {
+    gap: 6px 12px;
+    padding-bottom: 10px;
+  }
 `;
 
 const Eyebrow = styled.div`
@@ -62,6 +77,12 @@ const Eyebrow = styled.div`
   font: 11px var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+
+  @media (max-width: 600px) {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    gap: 8px;
+  }
 `;
 
 const EyebrowLine = styled.span`
@@ -87,11 +108,18 @@ const TopRightMeta = styled.div`
     background: var(--teal);
     box-shadow: 0 0 8px rgba(var(--teal-rgb), 0.55);
   }
+
+  @media (max-width: 600px) {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    gap: 7px;
+  }
 `;
 
 const DisplayZone = styled.div`
   flex: 1;
   width: 100%;
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.28fr) minmax(300px, 0.82fr);
   align-items: center;
@@ -100,7 +128,12 @@ const DisplayZone = styled.div`
 
   @media (max-width: 1040px) {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 24px;
+  }
+
+  @media (max-width: 700px) {
+    gap: 14px;
+    padding-top: 2px;
   }
 `;
 
@@ -122,7 +155,7 @@ const WordConnect = styled(motion.span)`
   display: block;
   font-family: var(--sans);
   font-weight: 400;
-  font-size: clamp(14px, 1.35vw, 20px);
+  font-size: clamp(12.5px, 1.35vw, 20px);
   line-height: 1.2;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -135,7 +168,7 @@ const WordSystems = styled(motion.span)`
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(56px, 7.2vw, 118px);
+  font-size: clamp(48px, 13.5vw, 118px);
   line-height: 0.94;
   letter-spacing: -0.03em;
   color: var(--lime);
@@ -144,6 +177,10 @@ const WordSystems = styled(motion.span)`
   span.comma {
     color: var(--muted);
     font-style: normal;
+  }
+
+  @media (min-width: 701px) {
+    font-size: clamp(56px, 7.2vw, 118px);
   }
 `;
 
@@ -157,19 +194,27 @@ const TitleLineRow = styled(motion.span)`
 const WordDesign = styled.span`
   font-family: var(--sans);
   font-weight: 600;
-  font-size: clamp(52px, 6.8vw, 110px);
+  font-size: clamp(44px, 12.6vw, 110px);
   line-height: 0.94;
   letter-spacing: -0.04em;
   color: var(--text-strong);
+
+  @media (min-width: 701px) {
+    font-size: clamp(52px, 6.8vw, 110px);
+  }
 `;
 
 const WordAnd = styled.span`
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(28px, 3.4vw, 52px);
+  font-size: clamp(24px, 6.2vw, 52px);
   line-height: 1;
   color: var(--muted);
+
+  @media (min-width: 701px) {
+    font-size: clamp(28px, 3.4vw, 52px);
+  }
 `;
 
 const CodeLineRow = styled(motion.span)`
@@ -182,7 +227,7 @@ const CodeLineRow = styled(motion.span)`
 const WordCode = styled.span`
   font-family: var(--sans);
   font-weight: 700;
-  font-size: clamp(52px, 6.8vw, 110px);
+  font-size: clamp(44px, 12.6vw, 110px);
   line-height: 0.94;
   letter-spacing: -0.04em;
   color: var(--text-strong);
@@ -190,6 +235,10 @@ const WordCode = styled.span`
 
   span.dot {
     color: var(--lime);
+  }
+
+  @media (min-width: 701px) {
+    font-size: clamp(52px, 6.8vw, 110px);
   }
 `;
 
@@ -213,6 +262,8 @@ const CodeFadeRule = styled(motion.span)`
 
 const InteractiveCol = styled.div`
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -222,6 +273,61 @@ const InteractiveCol = styled.div`
   @media (max-width: 1040px) {
     align-items: stretch;
   }
+
+  @media (max-width: 700px) {
+    gap: 8px;
+  }
+`;
+
+const MobileDeckBar = styled.div`
+  display: none;
+
+  @media (max-width: 700px) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+`;
+
+const MobileDeckHint = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+
+  i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 7px rgba(var(--teal-rgb), 0.7);
+  }
+`;
+
+const MobileDeckPills = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--stroke);
+  background: var(--surface-strip);
+`;
+
+const MobileDeckPill = styled.button`
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  color: ${({ $active }) => ($active ? "var(--accent-ink)" : "var(--dim)")};
+  background: ${({ $active }) => ($active ? "var(--lime)" : "transparent")};
+  transition: background-color 0.18s ease, color 0.18s ease;
 `;
 
 const StampBadge = styled.div`
@@ -272,7 +378,22 @@ const DeckWrap = styled(motion.div)`
   }
 
   @media (max-width: 700px) {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: 2px;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 4px;
+    transform-style: flat;
+    transform: none !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 `;
 
@@ -310,6 +431,24 @@ const DeckCard = styled(motion.a)`
       transform: translateY(-2px);
     }
   }
+
+  @media (max-width: 700px) {
+    flex: 0 0 83%;
+    min-width: 0;
+    scroll-snap-align: start;
+    padding: 13px 15px;
+    gap: 5px;
+    border-color: ${({ $mobileActive }) =>
+      $mobileActive ? "rgba(var(--gold-rgb), 0.52)" : "var(--nav-border)"};
+    background: ${({ $mobileActive }) =>
+      $mobileActive
+        ? "linear-gradient(135deg, rgba(var(--gold-rgb), 0.08), transparent 58%), var(--nav-bg)"
+        : "var(--nav-bg)"};
+    box-shadow: ${({ $mobileActive }) =>
+      $mobileActive
+        ? "0 10px 24px rgba(var(--gold-rgb), 0.12), var(--nav-shadow)"
+        : "var(--nav-shadow)"};
+  }
 `;
 
 const CardTop = styled.div`
@@ -323,10 +462,18 @@ const CardTop = styled.div`
 
   span.code {
     color: var(--teal);
+    white-space: nowrap;
   }
 
   span.meta {
     color: var(--lime);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 700px) {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    gap: 6px;
   }
 `;
 
@@ -358,6 +505,11 @@ const CardNote = styled.p`
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--muted);
+
+  @media (max-width: 700px) {
+    font-size: 12px;
+    line-height: 1.45;
+  }
 `;
 
 const EditorialSubRow = styled(motion.div)`
@@ -368,6 +520,7 @@ const EditorialSubRow = styled(motion.div)`
 
   @media (max-width: 760px) {
     justify-content: flex-start;
+    padding-top: 2px;
   }
 `;
 
@@ -378,14 +531,10 @@ const SpecGroup = styled.div`
 
   @media (max-width: 760px) {
     width: 100%;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px 24px;
-    padding-top: 16px;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 14px;
+    padding-top: 14px;
     border-top: 1px solid var(--stroke);
-  }
-
-  @media (max-width: 520px) {
-    grid-template-columns: 1fr;
   }
 `;
 
@@ -437,11 +586,23 @@ const SubSpec = styled.div`
   @media (max-width: 760px) {
     text-align: left;
     padding-left: 0;
-    padding-right: 0;
-    border-right: none;
+    padding-right: ${({ $divided }) => ($divided ? "12px" : "0")};
+    border-right: ${({ $divided }) =>
+      $divided ? "1px solid var(--stroke)" : "none"};
 
+    span.label {
+      font-size: 10px;
+    }
+
+    strong,
     a.brief-link {
+      font-size: 13.5px;
       justify-content: flex-start;
+    }
+
+    small {
+      font-size: 11px;
+      line-height: 1.4;
     }
   }
 `;
@@ -469,7 +630,8 @@ const ContextStrip = styled(motion.div)`
   }
 
   @media (max-width: 600px) {
-    grid-template-columns: 1fr;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 
@@ -498,7 +660,10 @@ const ActiveDeskCell = styled.div`
   }
 
   @media (max-width: 600px) {
+    grid-column: 1 / -1;
     border-right: 0;
+    padding: 13px 15px;
+    gap: 12px;
   }
 `;
 
@@ -588,10 +753,58 @@ const MetricCell = styled.div`
   }
 
   @media (max-width: 600px) {
-    border-right: 0;
-    border-bottom: 1px solid var(--stroke);
+    padding: 12px 14px;
+    gap: 4px;
+
+    span.label {
+      font-size: 10px;
+    }
+
+    strong {
+      font-size: 14.5px;
+    }
+
+    small {
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    &:nth-child(2) {
+      border-right: 1px solid var(--stroke);
+      border-bottom: 1px solid var(--stroke);
+    }
+
+    &:nth-child(3) {
+      border-right: 0;
+      border-bottom: 1px solid var(--stroke);
+    }
+
     &:last-child {
+      grid-column: 1 / -1;
+      border-right: 0;
       border-bottom: 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "label value"
+        "sub value";
+      align-items: center;
+      gap: 2px 10px;
+      padding: 11px 15px;
+
+      span.label {
+        grid-area: label;
+      }
+
+      small {
+        grid-area: sub;
+      }
+
+      strong {
+        grid-area: value;
+        font-size: 13.5px;
+        text-align: right;
+      }
     }
   }
 `;
@@ -666,7 +879,11 @@ const QuickChapters = styled.div`
 
 const HeroDesk = ({ lang = "en" }) => {
   const heroRef = useRef(null);
+  const deckRef = useRef(null);
+  const scrollTargetRef = useRef(null);
+  const scrollTimerRef = useRef(null);
   const [focusedCard, setFocusedCard] = useState("cloud");
+  const [mobileActiveIdx, setMobileActiveIdx] = useState(0);
   const profile = myData.biodata[0];
   const prefersReducedMotion = useReducedMotion();
   const { scrollY } = useScroll();
@@ -697,6 +914,50 @@ const HeroDesk = ({ lang = "en" }) => {
   const resetDeckPointer = () => {
     pointerX.set(0);
     pointerY.set(0);
+  };
+
+  const handleMobileDeckScroll = () => {
+    if (scrollTargetRef.current !== null) return;
+    const deckEl = deckRef.current;
+    if (!deckEl || window.innerWidth > 700) return;
+    const children = Array.from(deckEl.children);
+    if (!children.length) return;
+    const deckLeft = deckEl.getBoundingClientRect().left;
+    let closestIdx = 0;
+    let minDiff = Infinity;
+    children.forEach((child, idx) => {
+      const diff = Math.abs(child.getBoundingClientRect().left - deckLeft);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIdx = idx;
+      }
+    });
+    if (closestIdx !== mobileActiveIdx) {
+      setMobileActiveIdx(closestIdx);
+    }
+  };
+
+  const handleSelectMobileCard = (idx) => {
+    setMobileActiveIdx(idx);
+    setFocusedCard(myData.heroDeck[idx].id);
+    scrollTargetRef.current = idx;
+    window.clearTimeout(scrollTimerRef.current);
+    scrollTimerRef.current = window.setTimeout(() => {
+      scrollTargetRef.current = null;
+    }, 520);
+    window.requestAnimationFrame(() => {
+      const deckEl = deckRef.current;
+      const targetCard = deckEl?.children?.[idx];
+      if (!deckEl || !targetCard) return;
+      const targetLeft =
+        targetCard.getBoundingClientRect().left -
+        deckEl.getBoundingClientRect().left +
+        deckEl.scrollLeft;
+      deckEl.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    });
   };
 
   const barOpacity = useTransform(scrollY, [0, 160], [1, 0.25]);
@@ -830,7 +1091,40 @@ const HeroDesk = ({ lang = "en" }) => {
               <span className="center">FS</span>
             </StampBadge>
 
+            <MobileDeckBar>
+              <MobileDeckHint>
+                <i aria-hidden="true" />
+                <span>
+                  {lang === "id"
+                    ? "01–03 // GESER KARTU"
+                    : "01–03 // SWIPE HIGHLIGHTS"}
+                </span>
+              </MobileDeckHint>
+              <MobileDeckPills
+                role="group"
+                aria-label={
+                  lang === "id"
+                    ? "Pilih kartu sorotan"
+                    : "Select highlight card"
+                }
+              >
+                {myData.heroDeck.map((card, idx) => (
+                  <MobileDeckPill
+                    key={card.id}
+                    type="button"
+                    $active={mobileActiveIdx === idx}
+                    aria-pressed={mobileActiveIdx === idx}
+                    onClick={() => handleSelectMobileCard(idx)}
+                  >
+                    {`0${idx + 1}`}
+                  </MobileDeckPill>
+                ))}
+              </MobileDeckPills>
+            </MobileDeckBar>
+
             <DeckWrap
+              ref={deckRef}
+              onScroll={handleMobileDeckScroll}
               aria-label={
                 lang === "id" ? "Sorotan disiplin inti" : "Core discipline highlights"
               }
@@ -840,7 +1134,7 @@ const HeroDesk = ({ lang = "en" }) => {
                   : { rotateX, rotateY }
               }
             >
-              {myData.heroDeck.map((card) => {
+              {myData.heroDeck.map((card, idx) => {
                 const isActive = focusedCard === card.id;
                 return (
                   <DeckCard
@@ -848,6 +1142,7 @@ const HeroDesk = ({ lang = "en" }) => {
                     href={card.href}
                     $tilt={card.tilt}
                     $active={isActive}
+                    $mobileActive={mobileActiveIdx === idx}
                     onMouseEnter={() => setFocusedCard(card.id)}
                     onFocus={() => setFocusedCard(card.id)}
                   >

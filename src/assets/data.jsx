@@ -185,23 +185,6 @@ export const myData = {
         },
       },
     ],
-    capabilities: [
-      { domain: "Mobile", focus: "Android Development", active: true },
-      { domain: "Desktop / ERP", focus: "Visual Basic .NET (VB.NET)", active: true },
-      { domain: "Cloud & Web", focus: "GCP · React · Node.js · Docker", active: false },
-      { domain: "Visual & Media", focus: "UI/UX · Corel Draw · Photoshop", active: false },
-    ],
-    coreChips: [
-      { name: "Android", level: "Active", hot: true },
-      { name: "VB.NET", level: "Active", hot: true },
-      { name: "React", level: "Web", hot: false },
-      { name: "GCP", level: "Cloud", hot: false },
-      { name: "Node.js", level: "API", hot: false },
-      { name: "Docker", level: "Ops", hot: false },
-      { name: "Konva.js", level: "Canvas", hot: false },
-      { name: "JavaScript", level: "Core", hot: false },
-      { name: "UI / UX", level: "Design", hot: false },
-    ],
   },
   marquee: {
     topRow: [
