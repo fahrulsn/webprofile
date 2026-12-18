@@ -1,49 +1,55 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --night: #080d12;
-  --panel: #0c141a;
-  --panel-soft: #0f191f;
-  --nav-bg: rgba(11, 18, 24, 0.78);
-  --nav-border: rgba(157, 178, 183, 0.16);
-  --nav-shadow: 0 14px 36px rgba(0, 0, 0, 0.44),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --nav-pill-bg: rgba(var(--gold-rgb), 0.11);
-  --nav-pill-border: rgba(var(--gold-rgb), 0.34);
+  --night: #080807;
+  --panel: #11110f;
+  --panel-soft: #1a1916;
+  --nav-bg: #0b0b09;
+  --nav-border: rgba(243, 237, 224, 0.22);
+  --nav-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
+  --nav-pill-bg: rgba(202, 46, 38, 0.16);
+  --nav-pill-border: rgba(202, 46, 38, 0.65);
   --surface-strip: linear-gradient(
-    110deg,
-    rgba(12, 21, 26, 0.88),
-    rgba(9, 16, 21, 0.92)
+    180deg,
+    rgba(22, 21, 18, 0.96),
+    rgba(13, 13, 11, 0.98)
   );
-  --surface-subtle: rgba(255, 255, 255, 0.03);
-  --stroke: rgba(157, 178, 183, 0.13);
-  --stroke-strong: rgba(157, 178, 183, 0.24);
-  --text: #dbe5e4;
-  --text-strong: #e8efeb;
-  --text-soft: #bacbc9;
-  --muted: #8ea0a8;
-  --dim: #6f828b;
-  --gold: #f2c94c;
-  --gold-rgb: 242, 201, 76;
-  --lime: var(--gold);
-  --accent-ink: #080d12;
-  --teal: #55c6b1;
-  --teal-rgb: 85, 198, 177;
-  --amber: #e6b660;
-  --red: #fa776e;
-  --grid-filter: none;
-  --grid-opacity: 0.035;
-  --shell-glow: rgba(32, 78, 77, 0.22);
-  --spotlight-teal: rgba(85, 198, 177, 0.11);
-  --spotlight-gold: rgba(var(--gold-rgb), 0.035);
-  --ghost-stroke: rgba(157, 178, 183, 0.2);
-  --media-scrim-top: rgba(8, 13, 18, 0.04);
-  --media-scrim-bottom: rgba(8, 13, 18, 0.42);
-  --title-glow: 0 0 38px rgba(var(--gold-rgb), 0.16);
+  --surface-subtle: rgba(243, 237, 224, 0.04);
+  --stroke: rgba(214, 207, 194, 0.2);
+  --stroke-strong: rgba(243, 237, 224, 0.42);
+  --text: #dad3c5;
+  --text-strong: #f4eee1;
+  --text-soft: #bdb6a8;
+  --muted: #938c80;
+  --dim: #736d63;
+  --cinnabar: #ca2e26;
+  --cinnabar-rgb: 202, 46, 38;
+  --silver: #b9b5ad;
+  --silver-rgb: 185, 181, 173;
+  --gold: var(--cinnabar);
+  --gold-rgb: var(--cinnabar-rgb);
+  --lime: var(--cinnabar);
+  --accent-ink: #f7f3ea;
+  --teal: var(--silver);
+  --teal-rgb: var(--silver-rgb);
+  --amber: #ca2e26;
+  --red: #d9413b;
+  --hard-shadow: 4px 4px 0 rgba(0, 0, 0, 0.72);
+  --hard-shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.72);
+  --grid-filter: grayscale(1) contrast(1.2);
+  --grid-opacity: 0.032;
+  --grain-opacity: 0.05;
+  --shell-glow: rgba(243, 237, 224, 0.045);
+  --spotlight-teal: rgba(185, 181, 173, 0.045);
+  --spotlight-gold: rgba(202, 46, 38, 0.02);
+  --ghost-stroke: rgba(243, 237, 224, 0.22);
+  --media-scrim-top: rgba(8, 8, 7, 0.08);
+  --media-scrim-bottom: rgba(8, 8, 7, 0.48);
+  --title-glow: none;
 
-  --serif: "Iowan Old Style", "Newsreader", "Palatino Linotype", Georgia, serif;
-  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
-  --sans: "Inter", "Segoe UI", Arial, sans-serif;
+  --serif: "Playfair Display", "Times New Roman", Georgia, serif;
+  --mono: "Courier Prime", "Courier New", Consolas, monospace;
+  --sans: "Lora", Georgia, "Times New Roman", serif;
 
   font-family: var(--sans);
   font-size: 14px;
@@ -57,44 +63,50 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --night: #f6f4ee;
-  --panel: #fcfbf7;
-  --panel-soft: #ece7db;
-  --nav-bg: rgba(252, 251, 247, 0.84);
-  --nav-border: rgba(19, 32, 38, 0.12);
-  --nav-shadow: 0 12px 32px rgba(19, 32, 38, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --nav-pill-bg: rgba(var(--gold-rgb), 0.11);
-  --nav-pill-border: rgba(var(--gold-rgb), 0.32);
+  --night: #efe8d8;
+  --panel: #f7f2e7;
+  --panel-soft: #e3dac6;
+  --nav-bg: #ece4d2;
+  --nav-border: rgba(14, 13, 11, 0.28);
+  --nav-shadow: 0 3px 0 rgba(14, 13, 11, 0.14);
+  --nav-pill-bg: rgba(185, 36, 29, 0.12);
+  --nav-pill-border: rgba(185, 36, 29, 0.6);
   --surface-strip: linear-gradient(
-    110deg,
-    rgba(255, 255, 255, 0.92),
-    rgba(244, 240, 231, 0.96)
+    180deg,
+    rgba(249, 245, 236, 0.98),
+    rgba(235, 228, 212, 0.98)
   );
-  --surface-subtle: rgba(19, 32, 38, 0.04);
-  --stroke: rgba(19, 32, 38, 0.11);
-  --stroke-strong: rgba(19, 32, 38, 0.22);
-  --text: #1b272c;
-  --text-strong: #0e161a;
-  --text-soft: #35454c;
-  --muted: #4f6169;
-  --dim: #667880;
-  --gold: #9a6204;
-  --gold-rgb: 154, 98, 4;
-  --lime: var(--gold);
-  --accent-ink: #ffffff;
-  --teal: #0e766d;
-  --teal-rgb: 14, 118, 109;
-  --amber: #9a6204;
-  --red: #c93b33;
-  --grid-filter: invert(1);
+  --surface-subtle: rgba(14, 13, 11, 0.045);
+  --stroke: rgba(14, 13, 11, 0.2);
+  --stroke-strong: rgba(14, 13, 11, 0.48);
+  --text: #22201c;
+  --text-strong: #0a0a09;
+  --text-soft: #3d3932;
+  --muted: #5a544a;
+  --dim: #736b5e;
+  --cinnabar: #b9241d;
+  --cinnabar-rgb: 185, 36, 29;
+  --silver: #5e5d58;
+  --silver-rgb: 94, 93, 88;
+  --gold: var(--cinnabar);
+  --gold-rgb: var(--cinnabar-rgb);
+  --lime: var(--cinnabar);
+  --accent-ink: #faf6ed;
+  --teal: var(--silver);
+  --teal-rgb: var(--silver-rgb);
+  --amber: #b9241d;
+  --red: #b9241d;
+  --hard-shadow: 4px 4px 0 rgba(14, 13, 11, 0.18);
+  --hard-shadow-sm: 2px 2px 0 rgba(14, 13, 11, 0.18);
+  --grid-filter: invert(1) grayscale(1);
   --grid-opacity: 0.04;
-  --shell-glow: rgba(181, 118, 6, 0.07);
-  --spotlight-teal: rgba(14, 118, 109, 0.07);
-  --spotlight-gold: rgba(var(--gold-rgb), 0.045);
-  --ghost-stroke: rgba(19, 32, 38, 0.16);
-  --media-scrim-top: rgba(19, 32, 38, 0.02);
-  --media-scrim-bottom: rgba(19, 32, 38, 0.2);
+  --grain-opacity: 0.065;
+  --shell-glow: rgba(14, 13, 11, 0.04);
+  --spotlight-teal: rgba(94, 93, 88, 0.05);
+  --spotlight-gold: rgba(185, 36, 29, 0.025);
+  --ghost-stroke: rgba(14, 13, 11, 0.22);
+  --media-scrim-top: rgba(14, 13, 11, 0.04);
+  --media-scrim-bottom: rgba(14, 13, 11, 0.22);
   --title-glow: none;
 }
 
@@ -116,7 +128,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   font-family: var(--sans);
-  line-height: 1.5;
+  line-height: 1.55;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
@@ -133,14 +145,15 @@ select {
 }
 
 a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--lime);
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--cinnabar);
   outline-offset: 2px;
 }
 
 ::selection {
-  color: var(--text-strong);
-  background: rgba(var(--gold-rgb), 0.24);
+  color: var(--accent-ink);
+  background: var(--cinnabar);
 }
 
 @media (prefers-reduced-motion: reduce) {

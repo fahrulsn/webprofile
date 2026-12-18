@@ -1,6 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import styled from "styled-components";
 import { myData } from "./assets/data";
+import { CHAPTERS, getChapterById, getChapterIndex } from "./utils/chapters";
+import { SCROLL_SPRING } from "./utils/motion";
 import Navigation from "./components/nav";
 import HeroDesk from "./components/hero";
 import About from "./components/about";
@@ -11,28 +20,50 @@ import FaqSection from "./components/FaqSection";
 import Footer from "./components/footer";
 import ScrollStoryRail from "./components/ScrollStoryRail";
 import PlanetBackdrop from "./components/PlanetBackdrop";
+import ChapterFolio from "./components/ChapterFolio";
+import ChapterTransitionCurtain from "./components/ChapterTransitionCurtain";
 
 const AppShell = styled.div`
   position: relative;
   min-height: 100vh;
   overflow-x: clip;
   background: radial-gradient(
-      ellipse at 82% -15%,
+      ellipse at 50% 0%,
       var(--shell-glow),
-      transparent 42%
+      transparent 62%
     ),
     var(--night);
   transition: background-color 0.25s ease;
 `;
 
-const GridBg = styled.div`
+const PaperGrain = styled.div`
   position: fixed;
   inset: 0;
-  background-image: url("/img/ooorganize.svg");
-  opacity: var(--grid-opacity);
-  filter: var(--grid-filter);
+  pointer-events: none;
+  z-index: 31;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.75'/%3E%3C/svg%3E");
+`;
+
+const GridLayer = styled.div`
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
   z-index: 0;
+`;
+
+const GridBg = styled(motion.div)`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(100vh + 1600px);
+  background-image: url("/img/ooorganize.svg");
+  background-repeat: repeat;
+  opacity: var(--grid-opacity);
+  filter: var(--grid-filter);
+  will-change: transform;
 `;
 
 const RadialBackground = styled.div`
@@ -60,19 +91,104 @@ const RadialBackground = styled.div`
 const Workspace = styled.main`
   position: relative;
   z-index: 2;
-  width: min(1440px, 91.6vw);
+  width: min(1240px, 88vw);
   margin: 0 auto;
+  padding: 0 clamp(0px, 2vw, 24px);
   display: flex;
   flex-direction: column;
+
+  @media (min-width: 1120px) {
+    width: min(1220px, calc(100vw - 188px));
+  }
+
+  @media (max-width: 700px) {
+    width: 92vw;
+    padding: 0;
+  }
 `;
 
-const CHAPTERS = [
-  { id: "top", index: "00" },
-  { id: "about", index: "01" },
-  { id: "experience", index: "02" },
-  { id: "projects", index: "03" },
-  { id: "contact", index: "04" },
-];
+const LeftScrollRail = styled.aside`
+  position: fixed;
+  left: 0;
+  top: 62px;
+  bottom: 0;
+  width: 68px;
+  z-index: 24;
+  border-right: 1px solid var(--stroke-strong);
+  background: var(--nav-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 0 28px;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 3px;
+    width: 1px;
+    background: var(--stroke);
+  }
+
+  @media (max-width: 1119px) {
+    display: none;
+  }
+`;
+
+const LeftRailMark = styled.a`
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--cinnabar);
+  font: 700 10px var(--mono);
+  letter-spacing: 0.14em;
+  transition: transform 0.18s ease, color 0.18s ease;
+
+  span.cross {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--stroke-strong);
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    color: var(--text-strong);
+    background: var(--panel);
+  }
+
+  &:hover {
+    transform: scale(1.06);
+  }
+`;
+
+const LeftRailProgressTrack = styled.div`
+  position: relative;
+  width: 2px;
+  height: 96px;
+  background: var(--stroke);
+  overflow: hidden;
+`;
+
+const LeftRailProgressFill = styled(motion.div)`
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  background: var(--cinnabar);
+`;
+
+const LeftRailVertical = styled.span`
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 10px var(--mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--dim);
+  white-space: nowrap;
+`;
 
 const THEME_STORAGE_KEY = "webprofile-theme";
 const LANG_STORAGE_KEY = "webprofile-lang";
@@ -114,9 +230,107 @@ const getInitialLang = () => {
 
 function App() {
   const radialRef = useRef(null);
+  const transitionTimersRef = useRef([]);
   const [activeSection, setActiveSection] = useState("top");
   const [theme, setTheme] = useState(getInitialTheme);
   const [lang, setLang] = useState(getInitialLang);
+  const [chapterTransition, setChapterTransition] = useState(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING);
+  const gridY = useTransform(scrollYProgress, [0, 1], [0, -1600]);
+  const crossRotate = useTransform(smoothProgress, [0, 1], [0, 360]);
+
+  const clearTransitionTimers = useCallback(() => {
+    transitionTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+    transitionTimersRef.current = [];
+  }, []);
+
+  useEffect(() => () => clearTransitionTimers(), [clearTransitionTimers]);
+
+  const navigateToChapter = useCallback(
+    (targetId) => {
+      const targetChapter = getChapterById(targetId);
+      const resolveTargetTop = () => {
+        if (targetChapter.id === "top") return 0;
+        const el = document.getElementById(targetChapter.id);
+        if (!el) return null;
+        return Math.max(
+          0,
+          Math.round(el.getBoundingClientRect().top + window.scrollY - 84)
+        );
+      };
+
+      const targetTop = resolveTargetTop();
+      if (targetTop === null) return;
+
+      const scrollImmediate = (top) => {
+        const root = document.documentElement;
+        const prevBehavior = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(0, top);
+        root.style.scrollBehavior = prevBehavior;
+      };
+
+      const syncHash = () => {
+        const nextHash = `#${targetChapter.id}`;
+        if (window.location.hash !== nextHash) {
+          window.history.replaceState(null, "", nextHash);
+        }
+      };
+
+      const reducedMotionActive =
+        prefersReducedMotion ||
+        Boolean(
+          window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+        );
+
+      if (reducedMotionActive || Math.abs(window.scrollY - targetTop) < 32) {
+        clearTransitionTimers();
+        setChapterTransition(null);
+        scrollImmediate(targetTop);
+        setActiveSection(targetChapter.id);
+        syncHash();
+        return;
+      }
+
+      clearTransitionTimers();
+      const fromChapter = getChapterById(activeSection);
+      const fromIdx = getChapterIndex(fromChapter.id);
+      const toIdx = getChapterIndex(targetChapter.id);
+      const direction = toIdx >= fromIdx ? 1 : -1;
+      const key = `${targetChapter.id}-${Date.now()}`;
+
+      setChapterTransition({
+        key,
+        from: fromChapter,
+        to: targetChapter,
+        direction,
+        phase: "entering",
+      });
+
+      const scrollTimer = window.setTimeout(() => {
+        const freshTop = resolveTargetTop();
+        if (freshTop !== null) {
+          scrollImmediate(freshTop);
+        }
+        setActiveSection(targetChapter.id);
+        syncHash();
+        setChapterTransition((prev) =>
+          prev && prev.key === key ? { ...prev, phase: "exiting" } : prev
+        );
+      }, 280);
+
+      const exitTimer = window.setTimeout(() => {
+        setChapterTransition((prev) =>
+          prev && prev.key === key ? null : prev
+        );
+      }, 420);
+
+      transitionTimersRef.current = [scrollTimer, exitTimer];
+    },
+    [activeSection, clearTransitionTimers, prefersReducedMotion]
+  );
 
   const handlePointerMove = (ev) => {
     if (!radialRef.current || window.innerWidth <= 768) return;
@@ -227,26 +441,93 @@ function App() {
 
   return (
     <AppShell onPointerMove={handlePointerMove}>
-      <GridBg aria-hidden="true" />
+      <GridLayer aria-hidden="true">
+        <GridBg style={prefersReducedMotion ? undefined : { y: gridY }} />
+      </GridLayer>
       <PlanetBackdrop theme={theme} />
       <RadialBackground ref={radialRef} aria-hidden="true" />
+      <PaperGrain aria-hidden="true" />
       <Navigation
         activeSection={activeSection}
         theme={theme}
         onToggleTheme={toggleTheme}
         lang={lang}
         onChangeLang={handleChangeLang}
+        onNavigateChapter={navigateToChapter}
       />
-      <ScrollStoryRail chapters={CHAPTERS} activeSection={activeSection} />
+      <LeftScrollRail aria-label="Scroll colophon margin">
+        <LeftRailMark
+          href="#top"
+          aria-label="Back to top"
+          onClick={(e) => {
+            if (
+              e.metaKey ||
+              e.ctrlKey ||
+              e.shiftKey ||
+              e.altKey ||
+              e.button !== 0
+            ) {
+              return;
+            }
+            e.preventDefault();
+            navigateToChapter("top");
+          }}
+        >
+          <motion.span
+            className="cross"
+            aria-hidden="true"
+            style={prefersReducedMotion ? undefined : { rotate: crossRotate }}
+          >
+            +
+          </motion.span>
+          <span>VOL.I</span>
+        </LeftRailMark>
+        <LeftRailProgressTrack aria-hidden="true">
+          <LeftRailProgressFill
+            style={
+              prefersReducedMotion
+                ? { scaleY: 1 }
+                : { scaleY: smoothProgress }
+            }
+          />
+        </LeftRailProgressTrack>
+        <LeftRailVertical>ARCHIVE EDITION · NO. 2026</LeftRailVertical>
+        <LeftRailVertical>SURABAYA · UTC+7</LeftRailVertical>
+      </LeftScrollRail>
+      <ScrollStoryRail
+        chapters={CHAPTERS}
+        activeSection={activeSection}
+        lang={lang}
+        onNavigateChapter={navigateToChapter}
+      />
       <Workspace>
-        <HeroDesk lang={lang} />
-        <About lang={lang} bridge={bridges[0]} />
-        <Experience lang={lang} bridge={bridges[1]} />
-        <TechMarquee lang={lang} />
-        <Projects lang={lang} bridge={bridges[2]} />
-        <FaqSection lang={lang} />
-        <Footer lang={lang} bridge={bridges[3]} />
+        <ChapterFolio chapter={CHAPTERS[0]} hasExit>
+          <HeroDesk lang={lang} onNavigateChapter={navigateToChapter} />
+        </ChapterFolio>
+
+        <ChapterFolio chapter={CHAPTERS[1]} prevChapter={CHAPTERS[0]}>
+          <About lang={lang} bridge={bridges[0]} />
+        </ChapterFolio>
+
+        <ChapterFolio chapter={CHAPTERS[2]} prevChapter={CHAPTERS[1]}>
+          <Experience lang={lang} bridge={bridges[1]} />
+          <TechMarquee lang={lang} />
+        </ChapterFolio>
+
+        <ChapterFolio chapter={CHAPTERS[3]} prevChapter={CHAPTERS[2]}>
+          <Projects lang={lang} bridge={bridges[2]} />
+          <FaqSection lang={lang} />
+        </ChapterFolio>
+
+        <ChapterFolio
+          chapter={CHAPTERS[4]}
+          prevChapter={CHAPTERS[3]}
+          hasExit={false}
+        >
+          <Footer lang={lang} bridge={bridges[3]} />
+        </ChapterFolio>
       </Workspace>
+      <ChapterTransitionCurtain transition={chapterTransition} lang={lang} />
     </AppShell>
   );
 }

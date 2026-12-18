@@ -1,17 +1,13 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import styled from "styled-components";
 import { myData } from "../assets/data";
 import IconGithub from "../assets/icons/github";
 import { pickLang } from "../utils/i18n";
+import { EASE_INK } from "../utils/motion";
+import { useChapterReveal } from "../utils/useChapterReveal";
 import FilterPills from "./FilterPills";
 import ScrollChapterBridge from "./ScrollChapterBridge";
 
@@ -20,23 +16,29 @@ const Section = styled.section`
   display: flex;
   flex-direction: column;
   scroll-margin-top: 86px;
-  padding: clamp(56px, 7.5vh, 96px) 0 clamp(72px, 10vh, 128px);
+  padding: clamp(88px, 14vh, 168px) 0 clamp(68px, 10vh, 120px);
 `;
 
 const StoryList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: clamp(56px, 8.5vh, 104px);
-  padding-top: clamp(40px, 6vh, 72px);
+  gap: clamp(48px, 7vh, 88px);
+  padding-top: clamp(36px, 5.5vh, 60px);
+`;
+
+const StoryGroupMotion = styled(motion.div)`
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 7vh, 88px);
 `;
 
 const ProjectSpread = styled(motion.article)`
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
-  gap: clamp(28px, 4.5vw, 68px);
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 4vw, 56px);
   align-items: center;
-  padding-top: clamp(36px, 5.5vh, 60px);
+  padding-top: clamp(32px, 4.5vh, 52px);
 
   &:first-child {
     padding-top: 0;
@@ -57,8 +59,8 @@ const SpreadRule = styled(motion.div)`
   transform-origin: left center;
   background: linear-gradient(
     90deg,
-    rgba(var(--gold-rgb), 0.35),
-    var(--stroke) 55%,
+    rgba(var(--cinnabar-rgb), 0.5),
+    var(--stroke) 58%,
     transparent
   );
 
@@ -67,14 +69,100 @@ const SpreadRule = styled(motion.div)`
   }
 `;
 
-const NarrativeCol = styled(motion.div)`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+const MatOuterFrame = styled(motion.button)`
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1.5px solid var(--stroke-strong);
+  background: var(--panel);
+  box-shadow: var(--hard-shadow);
+  cursor: pointer;
   order: ${({ $reverse }) => ($reverse ? 2 : 1)};
+  text-align: left;
+  transition: border-color 0.22s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: var(--cinnabar);
+  }
 
   @media (max-width: 920px) {
     order: 1;
+  }
+`;
+
+const MatInnerFrame = styled(motion.div)`
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--stroke-strong);
+  aspect-ratio: 16 / 10;
+  background: var(--night);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      var(--media-scrim-top),
+      var(--media-scrim-bottom)
+    );
+    pointer-events: none;
+  }
+`;
+
+const MediaParallax = styled(motion.img)`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(34%) sepia(10%) contrast(1.06);
+  transition: filter 0.28s ease;
+
+  ${MatOuterFrame}:hover & {
+    filter: grayscale(0%) sepia(0%) contrast(1.04);
+  }
+`;
+
+const MediaSealBadge = styled.span`
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  background: var(--cinnabar);
+  color: var(--accent-ink);
+  font: 600 10px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+`;
+
+const MediaQuickHint = styled.span`
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 5px 11px;
+  border: 1px solid var(--stroke-strong);
+  background: var(--nav-bg);
+  color: var(--text-strong);
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+`;
+
+const NarrativeCol = styled(motion.div)`
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  order: ${({ $reverse }) => ($reverse ? 1 : 2)};
+  border-left: 1px solid var(--stroke);
+  padding-left: clamp(18px, 2.6vw, 32px);
+
+  @media (max-width: 920px) {
+    order: 2;
+    border-left: 0;
+    padding-left: 0;
   }
 `;
 
@@ -84,35 +172,14 @@ const ProjectMeta = styled.div`
   align-items: center;
   gap: 12px 18px;
   flex-wrap: wrap;
-  font: 11px var(--mono);
-  letter-spacing: 0.11em;
+  font: 10.5px var(--mono);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-`;
-
-const MetaLeft = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--teal);
+  color: var(--muted);
 
   b {
-    color: var(--lime);
-    font-weight: 500;
-  }
-`;
-
-const StatusNote = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--dim);
-
-  i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--lime);
-    box-shadow: 0 0 8px rgba(var(--gold-rgb), 0.75);
+    color: var(--cinnabar);
+    font-weight: 600;
   }
 `;
 
@@ -120,245 +187,164 @@ const ProjectTitle = styled.h3`
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 12px;
+  gap: 6px 12px;
   line-height: 0.98;
 
   span.lead {
-    font-family: var(--sans);
+    font-family: var(--serif);
     font-weight: 600;
-    font-size: clamp(34px, 4.4vw, 56px);
-    letter-spacing: -0.04em;
+    font-size: clamp(28px, 3vw, 40px);
+    letter-spacing: -0.02em;
     color: var(--text-strong);
   }
 
   em.accent {
-    display: inline-block;
-    padding-left: 0.05em;
-    padding-right: 0.08em;
     font-family: var(--serif);
     font-style: italic;
-    font-weight: 400;
-    font-size: clamp(38px, 4.8vw, 64px);
-    letter-spacing: -0.03em;
-    color: var(--lime);
-    text-shadow: var(--title-glow);
+    font-weight: 600;
+    font-size: clamp(30px, 3.2vw, 44px);
+    color: var(--cinnabar);
   }
 `;
 
 const ProjectDesc = styled.p`
   color: var(--text-soft);
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.72;
   max-width: 56ch;
 `;
 
-const TechLine = styled.p`
+const TechLine = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
-  font: 11.5px / 1.7 var(--mono);
-  color: var(--teal);
+  gap: 6px;
+`;
+
+const TechToken = styled.span`
+  font: 10.5px var(--mono);
+  color: var(--text-soft);
+  border: 1px solid var(--stroke);
+  background: var(--surface-subtle);
+  padding: 3px 8px;
 `;
 
 const LinkRow = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 22px;
-  padding-top: 6px;
+  gap: 12px 20px;
+  margin-top: 6px;
 `;
 
 const InspectBtn = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(var(--gold-rgb), 0.42);
-  background: rgba(var(--gold-rgb), 0.08);
-  font: 500 11.5px var(--mono);
-  letter-spacing: 0.06em;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--cinnabar);
+  background: rgba(var(--cinnabar-rgb), 0.12);
+  color: var(--text-strong);
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--lime);
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease,
-    transform 0.16s ease;
+  transition: background-color 0.18s ease, color 0.18s ease;
 
   &:hover {
-    background: rgba(var(--gold-rgb), 0.16);
-    border-color: var(--lime);
-    transform: translateY(-1px);
+    background: var(--cinnabar);
+    color: var(--accent-ink);
   }
 `;
 
 const TextLink = styled.a`
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding-bottom: 3px;
-  border-bottom: 1px solid var(--stroke-strong);
-  font: 11.5px var(--mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-strong);
-  transition: color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
-
-  &:hover {
-    color: var(--lime);
-    border-bottom-color: var(--lime);
-    transform: translateY(-1px);
-  }
-`;
-
-const MediaStage = styled(motion.button)`
-  position: relative;
-  display: block;
-  width: 100%;
-  border: 1px solid var(--stroke);
-  padding: 0;
-  background: transparent;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  border-radius: 10px;
-  cursor: pointer;
-  order: ${({ $reverse }) => ($reverse ? 1 : 2)};
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      var(--media-scrim-top) 50%,
-      var(--media-scrim-bottom) 100%
-    );
-  }
-
-  &:hover {
-    border-color: rgba(var(--gold-rgb), 0.48);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
-  }
-
-  @media (max-width: 920px) {
-    order: 2;
-  }
-`;
-
-const MediaParallax = styled(motion.img)`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left center;
-  display: block;
-  filter: saturate(0.92) contrast(1.03);
-  transition: filter 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-
-  ${MediaStage}:hover & {
-    filter: saturate(1.06) contrast(1.06);
-    transform: scale(1.03);
-  }
-`;
-
-const MediaBadge = styled.span`
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--nav-bg);
-  border: 1px solid var(--nav-border);
-  backdrop-filter: blur(10px);
-  font: 11px var(--mono);
-  letter-spacing: 0.08em;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-strong);
-  transition: border-color 0.2s ease, color 0.2s ease;
+  border-bottom: 1px solid var(--stroke-strong);
+  padding-bottom: 2px;
+  transition: color 0.16s ease, border-color 0.16s ease;
 
-  ${MediaStage}:hover & {
-    border-color: rgba(var(--gold-rgb), 0.55);
-    color: var(--lime);
+  &:hover {
+    color: var(--cinnabar);
+    border-color: var(--cinnabar);
   }
 `;
 
 const ModalBackdrop = styled(motion.div)`
   position: fixed;
   inset: 0;
-  z-index: 80;
-  background: rgba(6, 10, 14, 0.72);
-  backdrop-filter: blur(10px);
+  z-index: 60;
+  background: rgba(8, 8, 7, 0.88);
   display: grid;
   place-items: center;
-  padding: clamp(16px, 3vw, 36px);
-  overflow-y: auto;
+  padding: 20px;
 `;
 
 const ModalCard = styled(motion.div)`
-  width: min(880px, 100%);
-  border-radius: 18px;
-  border: 1px solid var(--nav-border);
+  width: min(760px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 2px solid var(--stroke-strong);
   background: var(--panel);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.72);
 `;
 
 const ModalTopBar = styled.div`
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  align-items: center;
   padding: 14px 20px;
   border-bottom: 1px solid var(--stroke);
-  font: 11.5px var(--mono);
-  letter-spacing: 0.1em;
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--cinnabar);
 `;
 
 const ModalCloseBtn = styled.button`
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
+  width: 30px;
+  height: 30px;
   border: 1px solid var(--stroke-strong);
-  background: var(--surface-subtle);
+  background: transparent;
   color: var(--text-strong);
-  display: grid;
-  place-items: center;
-  font: 16px/1 var(--mono);
+  font: 18px/1 var(--mono);
   cursor: pointer;
 
   &:hover {
-    border-color: var(--lime);
-    color: var(--lime);
+    border-color: var(--cinnabar);
+    color: var(--cinnabar);
   }
+`;
+
+const ModalImageWrap = styled.div`
+  padding: 10px;
+  background: var(--night);
+  border-bottom: 1px solid var(--stroke);
 `;
 
 const ModalImage = styled.img`
   width: 100%;
-  max-height: 400px;
+  max-height: 340px;
   object-fit: cover;
-  object-position: left center;
   display: block;
-  border-bottom: 1px solid var(--stroke);
+  border: 1px solid var(--stroke);
 `;
 
 const ModalBody = styled.div`
-  padding: clamp(20px, 3vw, 30px);
+  padding: 22px 24px 26px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 
   h3 {
-    font: 400 clamp(28px, 3.2vw, 38px) / 1.05 var(--serif);
-    font-style: italic;
-    color: var(--lime);
+    font-family: var(--serif);
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--text-strong);
   }
 
   p.desc {
@@ -373,7 +359,6 @@ const HighlightList = styled.ul`
   display: grid;
   gap: 8px;
   padding: 14px 16px;
-  border-radius: 10px;
   border: 1px solid var(--stroke);
   background: var(--surface-subtle);
 
@@ -385,9 +370,9 @@ const HighlightList = styled.ul`
     color: var(--text);
 
     &::before {
-      content: "→";
-      font-family: var(--mono);
-      color: var(--lime);
+      content: "◆";
+      font-size: 9px;
+      color: var(--cinnabar);
     }
   }
 `;
@@ -398,23 +383,23 @@ const ModalFooter = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--stroke);
 `;
 
-const PillPrimary = styled.a`
+const SealPrimaryLink = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 9px 18px;
-  border-radius: 999px;
-  background: var(--lime);
+  background: var(--cinnabar);
   color: var(--accent-ink);
-  font: 600 12px var(--mono);
-  transition: transform 0.16s ease, filter 0.16s ease;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 
   &:hover {
     filter: brightness(1.06);
-    transform: translateY(-1px);
   }
 `;
 
@@ -429,77 +414,102 @@ const splitTitle = (title) => {
   return { lead: parts.join(" "), accent };
 };
 
-const ProjectStory = ({ project, index, lang, onInspect }) => {
-  const spreadRef = useRef(null);
-  const prefersReducedMotion = useReducedMotion();
+const ProjectStory = ({
+  project,
+  index,
+  lang,
+  onInspect,
+  revealed,
+  prefersReducedMotion,
+}) => {
   const isReverse = index % 2 === 1;
-
-  const { scrollYProgress } = useScroll({
-    target: spreadRef,
-    offset: ["start 94%", "end 12%"],
-  });
-
-  const opacity = useTransform(scrollYProgress, [0, 0.26, 0.78, 1], [0.16, 1, 1, 0.38]);
-  const copyY = useTransform(scrollYProgress, [0, 0.46, 1], [44, 0, -24]);
-  const leadX = useTransform(scrollYProgress, [0, 0.45, 1], [-24, 0, -8]);
-  const accentX = useTransform(scrollYProgress, [0, 0.48, 1], [32, 0, -10]);
-  const mediaY = useTransform(scrollYProgress, [0, 1], [56, -44]);
-  const imgScale = useTransform(scrollYProgress, [0, 0.55, 1], [1.1, 1, 1.03]);
-  const ruleScale = useTransform(scrollYProgress, [0, 0.42], [0.05, 1]);
-
   const { lead, accent } = splitTitle(project.title);
+  const itemDelay = 0.1 + index * 0.14;
 
   return (
     <ProjectSpread
-      ref={spreadRef}
-      style={prefersReducedMotion ? undefined : { opacity }}
+      layout={!prefersReducedMotion}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
+      animate={
+        prefersReducedMotion || revealed
+          ? { opacity: 1, y: 0 }
+          : { opacity: 0, y: 28 }
+      }
+      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -14 }}
+      transition={{ duration: 0.56, delay: itemDelay, ease: EASE_INK }}
     >
       <SpreadRule
         aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { scaleX: ruleScale }}
+        initial={prefersReducedMotion ? false : { scaleX: 0.04 }}
+        animate={
+          prefersReducedMotion || revealed ? { scaleX: 1 } : { scaleX: 0.04 }
+        }
+        transition={{ duration: 0.56, delay: itemDelay, ease: EASE_INK }}
       />
 
-      <NarrativeCol
+      <MatOuterFrame
+        type="button"
         $reverse={isReverse}
-        style={prefersReducedMotion ? undefined : { y: copyY }}
+        onClick={() => onInspect(project)}
+        aria-label={`Inspect ${project.title} details`}
+        whileHover={prefersReducedMotion ? undefined : { y: -3 }}
       >
+        <MatInnerFrame
+          initial={
+            prefersReducedMotion ? false : { clipPath: "inset(14% 0 14% 0)" }
+          }
+          animate={
+            prefersReducedMotion || revealed
+              ? { clipPath: "inset(0% 0 0% 0)" }
+              : { clipPath: "inset(14% 0 14% 0)" }
+          }
+          transition={{
+            duration: 0.68,
+            delay: itemDelay + 0.06,
+            ease: EASE_INK,
+          }}
+        >
+          <MediaSealBadge>
+            PLATE {String(index + 1).padStart(2, "0")} · LIVE
+          </MediaSealBadge>
+          <MediaParallax
+            src={project.img}
+            alt={`${project.title} interface preview`}
+            loading="lazy"
+            initial={prefersReducedMotion ? false : { scale: 1.08 }}
+            animate={
+              prefersReducedMotion || revealed ? { scale: 1 } : { scale: 1.08 }
+            }
+            transition={{
+              duration: 0.72,
+              delay: itemDelay + 0.08,
+              ease: EASE_INK,
+            }}
+          />
+          <MediaQuickHint>
+            {lang === "id" ? "Lihat Detail +" : "Quick View +"}
+          </MediaQuickHint>
+        </MatInnerFrame>
+      </MatOuterFrame>
+
+      <NarrativeCol $reverse={isReverse}>
         <ProjectMeta>
-          <MetaLeft>
-            <b>{String(index + 1).padStart(2, "0")}</b>
-            <span aria-hidden="true">/</span>
-            <span>{project.category}</span>
-          </MetaLeft>
-          <StatusNote>
-            <i aria-hidden="true" />
-            DEPLOYED · {project.techs.length} MODULES
-          </StatusNote>
+          <span>
+            <b>{String(index + 1).padStart(2, "0")}</b> / {project.category}
+          </span>
+          <span>{project.techs.length} MODULES</span>
         </ProjectMeta>
 
         <ProjectTitle>
-          {lead ? (
-            <motion.span
-              className="lead"
-              style={prefersReducedMotion ? undefined : { x: leadX }}
-            >
-              {lead}
-            </motion.span>
-          ) : null}
-          <motion.em
-            className="accent"
-            style={prefersReducedMotion ? undefined : { x: accentX }}
-          >
-            {accent}
-          </motion.em>
+          {lead ? <span className="lead">{lead}</span> : null}
+          <em className="accent">{accent}</em>
         </ProjectTitle>
 
         <ProjectDesc>{pickLang(project.desc, lang)}</ProjectDesc>
 
         <TechLine aria-label="Technologies used">
-          {project.techs.map((tech, tIdx) => (
-            <span key={tech}>
-              {tech}
-              {tIdx < project.techs.length - 1 ? " ·" : ""}
-            </span>
+          {project.techs.map((tech) => (
+            <TechToken key={tech}>{tech}</TechToken>
           ))}
         </TechLine>
 
@@ -523,24 +533,6 @@ const ProjectStory = ({ project, index, lang, onInspect }) => {
           </TextLink>
         </LinkRow>
       </NarrativeCol>
-
-      <MediaStage
-        type="button"
-        $reverse={isReverse}
-        onClick={() => onInspect(project)}
-        aria-label={`Inspect ${project.title} details`}
-        style={prefersReducedMotion ? undefined : { y: mediaY }}
-      >
-        <MediaParallax
-          src={project.img}
-          alt={`${project.title} interface preview`}
-          loading="lazy"
-          style={prefersReducedMotion ? undefined : { scale: imgScale }}
-        />
-        <MediaBadge>
-          {lang === "id" ? "Lihat Detail +" : "Quick View +"}
-        </MediaBadge>
-      </MediaStage>
     </ProjectSpread>
   );
 };
@@ -548,7 +540,8 @@ const ProjectStory = ({ project, index, lang, onInspect }) => {
 const Projects = ({ lang = "en", bridge }) => {
   const [filter, setFilter] = useState("All");
   const [selectedProject, setSelectedProject] = useState(null);
-  const prefersReducedMotion = useReducedMotion();
+  const { revealed, onReachCenter, onResetReveal, prefersReducedMotion } =
+    useChapterReveal();
 
   const items =
     filter === "All"
@@ -577,6 +570,9 @@ const Projects = ({ lang = "en", bridge }) => {
         index="03"
         eyebrow={lang === "id" ? "KARYA TERPASANG" : "SHIPPED PAYLOADS"}
         title={lang === "id" ? "Proyek Pilihan" : "Selected Projects"}
+        revealed={revealed}
+        onReachCenter={onReachCenter}
+        onResetReveal={onResetReveal}
         rightSlot={
           <FilterPills
             options={PROJECT_FILTERS}
@@ -589,15 +585,31 @@ const Projects = ({ lang = "en", bridge }) => {
       />
 
       <StoryList>
-        {items.map((project, index) => (
-          <ProjectStory
-            key={project.title}
-            project={project}
-            index={index}
-            lang={lang}
-            onInspect={setSelectedProject}
-          />
-        ))}
+        <AnimatePresence mode="wait">
+          <StoryGroupMotion
+            key={filter}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: -12 }
+            }
+            transition={{ duration: 0.26, ease: EASE_INK }}
+          >
+            {items.map((project, index) => (
+              <ProjectStory
+                key={project.title}
+                project={project}
+                index={index}
+                lang={lang}
+                onInspect={setSelectedProject}
+                revealed={revealed}
+                prefersReducedMotion={prefersReducedMotion}
+              />
+            ))}
+          </StoryGroupMotion>
+        </AnimatePresence>
       </StoryList>
 
       {typeof document !== "undefined"
@@ -617,15 +629,15 @@ const Projects = ({ lang = "en", bridge }) => {
                     initial={
                       prefersReducedMotion
                         ? false
-                        : { opacity: 0, y: 18, scale: 0.97 }
+                        : { opacity: 0, y: 16 }
                     }
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    animate={{ opacity: 1, y: 0 }}
                     exit={
                       prefersReducedMotion
                         ? { opacity: 0 }
-                        : { opacity: 0, y: 10, scale: 0.98 }
+                        : { opacity: 0, y: 10 }
                     }
-                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.2 }}
                     onClick={(e) => e.stopPropagation()}
                   >
                     <ModalTopBar>
@@ -639,10 +651,12 @@ const Projects = ({ lang = "en", bridge }) => {
                       </ModalCloseBtn>
                     </ModalTopBar>
 
-                    <ModalImage
-                      src={selectedProject.img}
-                      alt={`${selectedProject.title} full preview`}
-                    />
+                    <ModalImageWrap>
+                      <ModalImage
+                        src={selectedProject.img}
+                        alt={`${selectedProject.title} full preview`}
+                      />
+                    </ModalImageWrap>
 
                     <ModalBody>
                       <h3>{selectedProject.title}</h3>
@@ -655,22 +669,19 @@ const Projects = ({ lang = "en", bridge }) => {
                       </HighlightList>
 
                       <TechLine>
-                        {selectedProject.techs.map((tech, idx) => (
-                          <span key={tech}>
-                            {tech}
-                            {idx < selectedProject.techs.length - 1 ? " ·" : ""}
-                          </span>
+                        {selectedProject.techs.map((tech) => (
+                          <TechToken key={tech}>{tech}</TechToken>
                         ))}
                       </TechLine>
 
                       <ModalFooter>
-                        <PillPrimary
+                        <SealPrimaryLink
                           href={selectedProject.link}
                           target="_blank"
                           rel="noreferrer"
                         >
                           {lang === "id" ? "Buka Live Site ↗" : "Visit Live Site ↗"}
-                        </PillPrimary>
+                        </SealPrimaryLink>
                         <TextLink
                           href={selectedProject.github}
                           target="_blank"

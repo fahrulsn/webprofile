@@ -9,15 +9,9 @@ import {
 } from "framer-motion";
 import styled from "styled-components";
 import { myData } from "../assets/data";
+import { getChapterById } from "../utils/chapters";
 import { pickLang } from "../utils/i18n";
-
-const Header = styled.header`
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  padding: 12px 0 4px;
-  pointer-events: none;
-`;
+import { EASE_INK } from "../utils/motion";
 
 const ProgressTrack = styled.div`
   position: fixed;
@@ -34,196 +28,150 @@ const ProgressBar = styled(motion.div)`
   height: 100%;
   width: 100%;
   transform-origin: left center;
-  background: linear-gradient(90deg, var(--teal), var(--lime));
+  background: linear-gradient(90deg, var(--cinnabar), var(--silver));
+`;
+
+const Header = styled.header`
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--nav-bg);
+  border-bottom: 1.5px solid var(--stroke-strong);
+  box-shadow: 0 3px 0 var(--night), 0 4px 0 var(--stroke);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 `;
 
 const Bar = styled.div`
-  pointer-events: auto;
-  width: min(1440px, 91.6vw);
+  width: min(1220px, calc(100vw - 188px));
   margin: 0 auto;
-  height: 58px;
-  padding: 0 10px 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--nav-border);
-  background: var(--nav-bg);
-  backdrop-filter: blur(16px) saturate(165%);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
-  box-shadow: var(--nav-shadow);
+  padding: 0 clamp(0px, 2vw, 24px);
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  transition: background-color 0.25s ease, border-color 0.25s ease,
-    box-shadow 0.25s ease;
+  gap: 16px;
 
-  @media (max-width: 600px) {
-    height: 54px;
-    padding: 0 8px 0 14px;
+  @media (max-width: 1119px) {
+    width: min(1240px, 90vw);
+    padding: 0;
   }
-`;
 
-const BrandGroup = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
+  @media (max-width: 700px) {
+    width: 92vw;
+    height: 54px;
+  }
 `;
 
 const BrandLockup = styled.a`
-  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
+  min-width: 0;
+
+  @media (max-width: 480px) {
+    gap: 8px;
+  }
+`;
+
+const MobileSeal = styled.span`
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  background: var(--cinnabar);
+  color: var(--accent-ink);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.04em;
+  place-items: center;
+  border: 1.5px solid var(--text-strong);
+  box-shadow: var(--hard-shadow-sm);
+  transform: rotate(-2deg);
+
+  @media (max-width: 480px) {
+    width: 26px;
+    height: 26px;
+    font-size: 10px;
+  }
+`;
+
+const BrandText = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
   min-width: 0;
 
   strong {
-    display: block;
-    letter-spacing: 0.1em;
-    white-space: nowrap;
-    font-size: 13px;
+    font-family: var(--serif);
+    font-size: clamp(18px, 1.8vw, 22px);
     font-weight: 700;
+    letter-spacing: 0.06em;
     color: var(--text-strong);
+    white-space: nowrap;
 
-    @media (max-width: 430px) {
-      font-size: 11.5px;
-      letter-spacing: 0.06em;
+    @media (max-width: 480px) {
+      font-size: 14.5px;
+      letter-spacing: 0.03em;
     }
   }
 
-  small {
-    display: block;
-    color: var(--dim);
+  span.meta {
     font: 10.5px var(--mono);
-    letter-spacing: 0.1em;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    text-transform: uppercase;
     white-space: nowrap;
-    margin-top: 1px;
 
-    @media (max-width: 1240px) {
+    @media (max-width: 760px) {
       display: none;
     }
   }
 `;
 
-const BrandMark = styled.span`
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  font: 500 italic 25px/1 var(--serif);
-  letter-spacing: -0.05em;
-  color: var(--lime);
-  user-select: none;
-`;
-
-const StatusPill = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--stroke);
-  color: var(--muted);
-  font: 11.5px var(--mono);
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-
-  @media (max-width: 1160px) {
-    display: none;
-  }
-`;
-
-const LivePulse = styled.span`
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--lime);
-  box-shadow: 0 0 10px rgba(var(--gold-rgb), 0.7);
-`;
-
-const StatusChapter = styled.span`
-  color: var(--text-strong);
-  font-weight: 500;
-`;
-
-const StatusDivider = styled.span`
-  width: 1px;
-  height: 11px;
-  background: var(--stroke-strong);
-`;
-
 const RightCluster = styled.div`
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  gap: 14px;
   flex-shrink: 0;
+
+  @media (max-width: 600px) {
+    gap: 8px;
+  }
 `;
 
-const NavRail = styled.nav`
+const TabletChapterNote = styled.span`
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 999px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--stroke);
+  gap: 7px;
+  font: 10.5px var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+  overflow: hidden;
 
-  @media (max-width: 920px) {
+  i {
+    width: 5px;
+    height: 5px;
+    background: var(--cinnabar);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 960px) {
     display: none;
   }
 `;
 
-const NavLink = styled.a`
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border-radius: 999px;
-  font: 12px var(--mono);
-  color: ${({ $active }) => ($active ? "var(--lime)" : "var(--muted)")};
-  transition: color 0.18s ease;
-  z-index: 1;
-
-  span.idx {
-    position: relative;
-    z-index: 2;
-    font-size: 10.5px;
-    color: ${({ $active }) => ($active ? "var(--lime)" : "var(--dim)")};
-    transition: color 0.18s ease;
-  }
-
-  span.lbl {
-    position: relative;
-    z-index: 2;
-  }
-
-  &:hover {
-    color: ${({ $active }) => ($active ? "var(--lime)" : "var(--text-strong)")};
-  }
-
-  &:hover span.idx {
-    color: var(--lime);
-  }
-`;
-
-const ActivePill = styled(motion.span)`
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: var(--nav-pill-bg);
-  border: 1px solid var(--nav-pill-border);
-  z-index: 1;
+const ChapterNoteSlot = styled(motion.span)`
+  display: inline-block;
+  white-space: nowrap;
 `;
 
 const LangSwitch = styled.div`
   display: inline-flex;
   align-items: center;
-  padding: 3px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid var(--stroke);
-  background: var(--surface-subtle);
+  border: 1px solid var(--stroke-strong);
+  background: var(--panel);
+  box-shadow: var(--hard-shadow-sm);
 
   @media (max-width: 480px) {
     display: none;
@@ -231,61 +179,46 @@ const LangSwitch = styled.div`
 `;
 
 const LangBtn = styled.button`
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 28px;
-  padding: 0 9px;
+  padding: 5px 9px;
   border: 0;
-  border-radius: 999px;
-  background: transparent;
-  font: 600 11px var(--mono);
-  letter-spacing: 0.06em;
-  color: ${({ $active }) => ($active ? "var(--accent-ink)" : "var(--muted)")};
+  background: ${({ $active }) => ($active ? "var(--text-strong)" : "transparent")};
+  color: ${({ $active }) => ($active ? "var(--night)" : "var(--muted)")};
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.08em;
   cursor: pointer;
-  z-index: 1;
-  transition: color 0.18s ease;
-
-  span.lbl {
-    position: relative;
-    z-index: 2;
-  }
+  transition: background-color 0.16s ease, color 0.16s ease;
 
   &:hover {
-    color: ${({ $active }) => ($active ? "var(--accent-ink)" : "var(--text-strong)")};
+    color: ${({ $active }) => ($active ? "var(--night)" : "var(--text-strong)")};
   }
-`;
-
-const LangPill = styled(motion.span)`
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: var(--lime);
-  z-index: 1;
 `;
 
 const ThemeToggle = styled.button`
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid var(--stroke);
-  background: var(--surface-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--stroke-strong);
+  background: var(--panel);
   color: var(--text-soft);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: color 0.18s ease, border-color 0.18s ease,
-    background-color 0.18s ease, transform 0.18s ease;
+  box-shadow: var(--hard-shadow-sm);
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.16s ease;
 
   &:hover {
-    color: var(--lime);
-    border-color: rgba(var(--gold-rgb), 0.42);
-    background: rgba(var(--gold-rgb), 0.08);
+    border-color: var(--cinnabar);
+    color: var(--text-strong);
+    transform: translate(-1px, -1px);
   }
 
-  &:active {
-    transform: scale(0.95);
+  span.mode-lbl {
+    @media (max-width: 640px) {
+      display: none;
+    }
   }
 `;
 
@@ -293,24 +226,25 @@ const ResumeButton = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 15px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: var(--lime);
-  color: var(--accent-ink);
-  font: 600 12px var(--mono);
-  letter-spacing: 0.02em;
+  height: 30px;
+  padding: 0 12px;
+  border: 1.5px solid var(--cinnabar);
+  background: rgba(var(--cinnabar-rgb), 0.12);
+  color: var(--text-strong);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
-  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: var(--hard-shadow-sm);
+  transition: background-color 0.18s ease, border-color 0.18s ease;
 
   &:hover {
-    filter: brightness(1.06);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(var(--gold-rgb), 0.28);
+    background: var(--cinnabar);
+    border-color: var(--cinnabar);
+    color: var(--accent-ink);
   }
 
-  @media (max-width: 920px) {
+  @media (max-width: 1119px) {
     display: none;
   }
 `;
@@ -319,77 +253,62 @@ const MobileToggle = styled.button`
   display: none;
   align-items: center;
   gap: 7px;
-  height: 36px;
-  padding: 0 13px;
-  border-radius: 999px;
+  height: 30px;
+  padding: 0 10px;
   border: 1px solid var(--stroke-strong);
   background: var(--surface-subtle);
-  font: 12px var(--mono);
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--text-strong);
   cursor: pointer;
-  transition: border-color 0.18s ease, color 0.18s ease;
 
-  &:hover {
-    border-color: rgba(var(--gold-rgb), 0.42);
-    color: var(--lime);
-  }
-
-  @media (max-width: 920px) {
+  @media (max-width: 1119px) {
     display: inline-flex;
   }
 `;
 
 const MobileDrawer = styled(motion.div)`
   display: none;
-  pointer-events: auto;
-  width: min(1440px, 91.6vw);
-  margin: 8px auto 0;
-  border-radius: 18px;
-  border: 1px solid var(--nav-border);
-  background: var(--nav-bg);
-  backdrop-filter: blur(16px) saturate(165%);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
-  box-shadow: var(--nav-shadow);
-  overflow: hidden;
+  border-top: 1px solid var(--stroke);
+  background: var(--panel);
 
-  @media (max-width: 920px) {
+  @media (max-width: 1119px) {
     display: block;
   }
 `;
 
 const MobileInner = styled.div`
-  padding: 12px;
+  width: min(1240px, 90vw);
+  margin: 0 auto;
+  padding: 14px 0 18px;
   display: grid;
   gap: 6px;
+
+  @media (max-width: 700px) {
+    width: 92vw;
+  }
 `;
 
 const MobileMetaRow = styled.div`
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 4px 8px 10px;
-  margin-bottom: 2px;
+  align-items: center;
+  padding-bottom: 10px;
+  margin-bottom: 4px;
   border-bottom: 1px solid var(--stroke);
-  font: 11px var(--mono);
-  letter-spacing: 0.08em;
+  font: 10.5px var(--mono);
+  letter-spacing: 0.1em;
   color: var(--muted);
-
-  span.chapter {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--text-strong);
-  }
 `;
 
 const MobileLangRow = styled.div`
   display: none;
-  align-items: center;
   justify-content: space-between;
-  padding: 6px 8px 8px;
+  align-items: center;
+  padding: 6px 0 10px;
   border-bottom: 1px solid var(--stroke);
-  font: 11px var(--mono);
+  font: 10.5px var(--mono);
   color: var(--muted);
 
   @media (max-width: 480px) {
@@ -397,57 +316,37 @@ const MobileLangRow = styled.div`
   }
 `;
 
-const MobileLangButtons = styled.div`
-  display: inline-flex;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 999px;
-  border: 1px solid var(--stroke);
-  background: var(--surface-subtle);
-`;
-
 const MobileNavLink = styled.a`
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid
-    ${({ $active }) => ($active ? "var(--nav-pill-border)" : "transparent")};
+  border-left: 2px solid
+    ${({ $active }) => ($active ? "var(--cinnabar)" : "transparent")};
   background: ${({ $active }) =>
-    $active ? "var(--nav-pill-bg)" : "transparent"};
-  font: 12.5px var(--mono);
-  color: ${({ $active }) => ($active ? "var(--lime)" : "var(--text-soft)")};
-  transition: background-color 0.16s ease, color 0.16s ease;
-
-  span.left {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
+    $active ? "rgba(var(--cinnabar-rgb), 0.1)" : "transparent"};
+  font: 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: ${({ $active }) => ($active ? "var(--text-strong)" : "var(--muted)")};
 
   span.idx {
-    font-size: 11px;
-    color: ${({ $active }) => ($active ? "var(--lime)" : "var(--dim)")};
-  }
-
-  &:hover {
-    background: var(--surface-subtle);
-    color: var(--lime);
+    color: var(--cinnabar);
+    margin-right: 10px;
   }
 `;
 
 const MobileResumeButton = styled.a`
-  margin-top: 4px;
+  margin-top: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 11px 14px;
-  border-radius: 12px;
-  background: var(--lime);
+  padding: 10px 14px;
+  background: var(--cinnabar);
   color: var(--accent-ink);
-  font: 600 12.5px var(--mono);
+  font: 600 11.5px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 `;
 
 const formatWibClock = () => {
@@ -458,45 +357,28 @@ const formatWibClock = () => {
     second: "2-digit",
     hour12: false,
   }).formatToParts(new Date());
-  const pick = (type) => parts.find((p) => p.type === type)?.value ?? "00";
-  return `${pick("hour")}.${pick("minute")}.${pick("second")} WIB`;
-};
-
-const CHAPTER_LABELS = {
-  en: {
-    top: "CH.00 · OVERVIEW",
-    about: "CH.01 · ABOUT",
-    experience: "CH.02 · EXPERIENCE",
-    projects: "CH.03 · PROJECTS",
-    contact: "CH.04 · CONTACT",
-  },
-  id: {
-    top: "CH.00 · RINGKASAN",
-    about: "CH.01 · TENTANG",
-    experience: "CH.02 · PENGALAMAN",
-    projects: "CH.03 · PROYEK",
-    contact: "CH.04 · KONTAK",
-  },
+  const byType = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${byType.hour}:${byType.minute}:${byType.second} WIB`;
 };
 
 const SunIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.9" />
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
     <path
       d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"
       stroke="currentColor"
-      strokeWidth="1.9"
+      strokeWidth="2"
       strokeLinecap="round"
     />
   </svg>
 );
 
 const MoonIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path
       d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11Z"
       stroke="currentColor"
-      strokeWidth="1.9"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -504,21 +386,15 @@ const MoonIcon = () => (
 );
 
 const MenuIcon = ({ open }) => (
-  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
     {open ? (
       <path
         d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5"
         stroke="currentColor"
         strokeWidth="1.6"
-        strokeLinecap="round"
       />
     ) : (
-      <path
-        d="M2.5 5h11M2.5 11h11"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
+      <path d="M2 5h12M2 11h12" stroke="currentColor" strokeWidth="1.6" />
     )}
   </svg>
 );
@@ -529,6 +405,7 @@ const Navigation = ({
   onToggleTheme,
   lang = "en",
   onChangeLang,
+  onNavigateChapter,
 }) => {
   const [clock, setClock] = useState(formatWibClock);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -550,12 +427,29 @@ const Navigation = ({
   const themeLabel =
     lang === "id"
       ? isLight
-        ? "Beralih ke mode gelap"
-        : "Beralih ke mode terang"
+        ? "Beralih ke mode tinta gelap"
+        : "Beralih ke mode kertas terang"
       : isLight
-        ? "Switch to dark mode"
-        : "Switch to light mode";
-  const labels = CHAPTER_LABELS[lang] || CHAPTER_LABELS.en;
+        ? "Switch to dark ink mode"
+        : "Switch to light paper mode";
+  const activeChapter = getChapterById(activeSection);
+  const activeChapterLabel = pickLang(activeChapter.navLabel, lang);
+
+  const handleChapterLink = (event, chapterId, closeDrawer = false) => {
+    if (closeDrawer) setMenuOpen(false);
+    if (!onNavigateChapter) return;
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onNavigateChapter(chapterId);
+  };
 
   return (
     <>
@@ -567,78 +461,54 @@ const Navigation = ({
 
       <Header>
         <Bar>
-          <BrandGroup>
-            <BrandLockup href="#top" aria-label={profile.name}>
-              <BrandMark aria-hidden="true">FS</BrandMark>
-              <div>
-                <strong>{profile.brand}</strong>
-                <small>{profile.role.toUpperCase()}</small>
-              </div>
-            </BrandLockup>
-
-            <StatusPill aria-label="Active chapter and Surabaya time">
-              <LivePulse aria-hidden="true" />
-              <StatusChapter>
-                {labels[activeSection] || labels.top}
-              </StatusChapter>
-              <StatusDivider aria-hidden="true" />
-              <span>{clock}</span>
-            </StatusPill>
-          </BrandGroup>
+          <BrandLockup
+            href="#top"
+            aria-label={profile.name}
+            onClick={(e) => handleChapterLink(e, "top")}
+          >
+            <MobileSeal aria-hidden="true">FS</MobileSeal>
+            <BrandText>
+              <strong>{profile.brand}</strong>
+              <span className="meta">
+                {profile.role.toUpperCase()} · {clock}
+              </span>
+            </BrandText>
+          </BrandLockup>
 
           <RightCluster>
-            <NavRail aria-label="Primary navigation">
-              {myData.navigation.map((item) => {
-                const isActive = activeSection === item.href.slice(1);
-                return (
-                  <NavLink
-                    key={item.href}
-                    href={item.href}
-                    $active={isActive}
-                    aria-current={isActive ? "location" : undefined}
-                  >
-                    {isActive ? (
-                      <ActivePill
-                        layoutId="active-nav-pill"
-                        transition={
-                          prefersReducedMotion
-                            ? { duration: 0 }
-                            : { type: "spring", stiffness: 380, damping: 32 }
-                        }
-                      />
-                    ) : null}
-                    <span className="idx">{item.index}</span>
-                    <span className="lbl">{pickLang(item.label, lang)}</span>
-                  </NavLink>
-                );
-              })}
-            </NavRail>
+            <TabletChapterNote>
+              <i aria-hidden="true" />
+              <AnimatePresence mode="wait" initial={false}>
+                <ChapterNoteSlot
+                  key={`${activeSection}-${lang}`}
+                  initial={
+                    prefersReducedMotion ? false : { opacity: 0, y: 7 }
+                  }
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: -7 }
+                  }
+                  transition={{ duration: 0.2, ease: EASE_INK }}
+                >
+                  {activeChapterLabel}
+                </ChapterNoteSlot>
+              </AnimatePresence>
+            </TabletChapterNote>
 
             <LangSwitch role="group" aria-label="Language switcher">
-              {["en", "id"].map((code) => {
-                const active = lang === code;
-                return (
-                  <LangBtn
-                    key={code}
-                    type="button"
-                    $active={active}
-                    aria-pressed={active}
-                    onClick={() => onChangeLang?.(code)}
-                  >
-                    {active ? (
-                      <LangPill
-                        layoutId="active-lang-pill"
-                        transition={
-                          prefersReducedMotion
-                            ? { duration: 0 }
-                            : { type: "spring", stiffness: 420, damping: 32 }
-                        }
-                      />
-                    ) : null}
-                    <span className="lbl">{code.toUpperCase()}</span>
-                  </LangBtn>
-                );
-              })}
+              {["en", "id"].map((code) => (
+                <LangBtn
+                  key={code}
+                  type="button"
+                  $active={lang === code}
+                  aria-pressed={lang === code}
+                  onClick={() => onChangeLang?.(code)}
+                >
+                  {code.toUpperCase()}
+                </LangBtn>
+              ))}
             </LangSwitch>
 
             <ThemeToggle
@@ -649,6 +519,7 @@ const Navigation = ({
               title={themeLabel}
             >
               {isLight ? <MoonIcon /> : <SunIcon />}
+              <span className="mode-lbl">{isLight ? "Paper" : "Ink"}</span>
             </ThemeToggle>
 
             <ResumeButton
@@ -656,7 +527,7 @@ const Navigation = ({
               target="_blank"
               rel="noreferrer"
             >
-              Resume ↗
+              Resume PDF ↗
             </ResumeButton>
 
             <MobileToggle
@@ -666,7 +537,7 @@ const Navigation = ({
               onClick={() => setMenuOpen((prev) => !prev)}
             >
               <MenuIcon open={menuOpen} />
-              <span>{menuOpen ? (lang === "id" ? "Tutup" : "Close") : "Menu"}</span>
+              <span>{menuOpen ? (lang === "id" ? "Tutup" : "Close") : "Index"}</span>
             </MobileToggle>
           </RightCluster>
         </Bar>
@@ -674,57 +545,45 @@ const Navigation = ({
         <AnimatePresence>
           {menuOpen ? (
             <MobileDrawer
-              initial={
-                prefersReducedMotion ? false : { opacity: 0, y: -8, scale: 0.98 }
-              }
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: -6, scale: 0.98 }
-              }
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
             >
               <MobileInner>
                 <MobileMetaRow>
-                  <span className="chapter">
-                    <LivePulse aria-hidden="true" />
-                    {labels[activeSection] || labels.top}
-                  </span>
+                  <span>{activeChapterLabel}</span>
                   <span>{clock}</span>
                 </MobileMetaRow>
 
                 <MobileLangRow>
                   <span>{lang === "id" ? "BAHASA" : "LANGUAGE"}</span>
-                  <MobileLangButtons role="group" aria-label="Mobile language switcher">
-                    {["en", "id"].map((code) => {
-                      const active = lang === code;
-                      return (
-                        <LangBtn
-                          key={code}
-                          type="button"
-                          $active={active}
-                          aria-pressed={active}
-                          onClick={() => onChangeLang?.(code)}
-                        >
-                          {active ? <LangPill layoutId="mobile-lang-pill" /> : null}
-                          <span className="lbl">{code.toUpperCase()}</span>
-                        </LangBtn>
-                      );
-                    })}
-                  </MobileLangButtons>
+                  <div style={{ display: "inline-flex", border: "1px solid var(--stroke)" }}>
+                    {["en", "id"].map((code) => (
+                      <LangBtn
+                        key={code}
+                        type="button"
+                        $active={lang === code}
+                        aria-pressed={lang === code}
+                        onClick={() => onChangeLang?.(code)}
+                      >
+                        {code.toUpperCase()}
+                      </LangBtn>
+                    ))}
+                  </div>
                 </MobileLangRow>
 
                 {myData.navigation.map((item) => {
-                  const isActive = activeSection === item.href.slice(1);
+                  const targetId = item.href.slice(1);
+                  const isActive = activeSection === targetId;
                   return (
                     <MobileNavLink
                       key={item.href}
                       href={item.href}
                       $active={isActive}
-                      onClick={() => setMenuOpen(false)}
+                      onClick={(e) => handleChapterLink(e, targetId, true)}
                     >
-                      <span className="left">
+                      <span>
                         <span className="idx">{item.index}</span>
                         <span>{pickLang(item.label, lang)}</span>
                       </span>

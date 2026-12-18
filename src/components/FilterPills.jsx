@@ -10,13 +10,10 @@ const FilterRow = styled.div`
   box-sizing: border-box;
   gap: 4px;
   padding: 4px;
-  border-radius: 18px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--stroke);
-
-  @media (max-width: 520px) {
-    border-radius: 14px;
-  }
+  border-radius: 0;
+  background: var(--panel);
+  border: 1.5px solid var(--stroke-strong);
+  box-shadow: var(--hard-shadow-sm);
 `;
 
 const FilterTab = styled.button`
@@ -25,11 +22,11 @@ const FilterTab = styled.button`
   max-width: 100%;
   padding: 6px 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 0;
   background: transparent;
-  color: ${({ $active }) => ($active ? "var(--lime)" : "var(--dim)")};
-  font: 11px var(--mono);
-  letter-spacing: 0.08em;
+  color: ${({ $active }) => ($active ? "var(--text-strong)" : "var(--dim)")};
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
@@ -42,21 +39,20 @@ const FilterTab = styled.button`
   }
 
   &:hover {
-    color: ${({ $active }) => ($active ? "var(--lime)" : "var(--text-strong)")};
+    color: var(--text-strong);
   }
 
   @media (max-width: 520px) {
-    padding: 6px 10px;
-    border-radius: 10px;
-    font-size: 10.5px;
-    letter-spacing: 0.05em;
+    padding: 5px 9px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
   }
 `;
 
 const FilterActiveBg = styled(motion.span)`
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  border-radius: 0;
   background: var(--nav-pill-bg);
   border: 1px solid var(--nav-pill-border);
   z-index: 1;

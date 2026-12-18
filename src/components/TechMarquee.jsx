@@ -1,6 +1,15 @@
 /* eslint-disable react/prop-types */
+import { useRef } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import styled, { keyframes } from "styled-components";
 import { myData } from "../assets/data";
+import { EASE_INK, SCROLL_SPRING, VIEWPORT_ONCE } from "../utils/motion";
 
 const scrollLeft = keyframes`
   from {
@@ -22,15 +31,15 @@ const scrollRight = keyframes`
 
 const MarqueeSection = styled.section`
   position: relative;
-  padding: clamp(48px, 6.5vh, 80px) 0;
+  padding: clamp(44px, 6vh, 72px) 0;
   border-top: 1px solid var(--stroke);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
   overflow: hidden;
 `;
 
-const MarqueeHead = styled.div`
+const MarqueeHead = styled(motion.div)`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -38,9 +47,9 @@ const MarqueeHead = styled.div`
   flex-wrap: wrap;
 
   span.count {
-    font: italic 400 clamp(22px, 2.4vw, 30px) / 1 var(--serif);
-    color: var(--lime);
-    margin-right: 8px;
+    font: italic 600 clamp(24px, 2.5vw, 32px) / 1 var(--serif);
+    color: var(--cinnabar);
+    margin-right: 10px;
   }
 
   p {
@@ -49,14 +58,14 @@ const MarqueeHead = styled.div`
   }
 
   small {
-    font: 11px var(--mono);
-    letter-spacing: 0.1em;
+    font: 10.5px var(--mono);
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--dim);
   }
 `;
 
-const Tracks = styled.div`
+const Tracks = styled(motion.div)`
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -88,7 +97,7 @@ const RowViewport = styled.div`
 const RowTrack = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: max-content;
   will-change: transform;
   animation: ${({ $reverse }) => ($reverse ? scrollRight : scrollLeft)}
@@ -104,34 +113,33 @@ const RowTrack = styled.div`
 const Chip = styled.a`
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--stroke);
-  background: var(--nav-bg);
-  font: 12px var(--mono);
+  border-radius: 0;
+  border: 1px solid var(--stroke-strong);
+  background: var(--panel);
+  box-shadow: var(--hard-shadow-sm);
+  font: 700 11.5px var(--mono);
   color: var(--text-strong);
   white-space: nowrap;
-  transition: border-color 0.18s ease, color 0.18s ease,
-    transform 0.18s ease;
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 
   span.tag {
-    font-size: 10px;
-    letter-spacing: 0.08em;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--teal);
+    color: var(--muted);
   }
 
   i {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--lime);
+    width: 5px;
+    height: 5px;
+    background: var(--cinnabar);
+    transform: rotate(45deg);
   }
 
   &:hover {
-    border-color: rgba(var(--gold-rgb), 0.48);
-    color: var(--lime);
+    border-color: var(--cinnabar);
     transform: translateY(-1px);
   }
 `;
@@ -163,15 +171,31 @@ const MarqueeRow = ({ items, href, reverse = false, duration = "32s" }) => {
 };
 
 const TechMarquee = ({ lang = "en" }) => {
+  const sectionRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING);
+  const trackShiftX = useTransform(smoothProgress, [0, 1], [36, -36]);
+
   return (
     <MarqueeSection
+      ref={sectionRef}
       aria-label={
         lang === "id"
           ? "Ekosistem teknologi dan pengalaman kerja"
           : "Technology stack and work ecosystem"
       }
     >
-      <MarqueeHead>
+      <MarqueeHead
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.48, ease: EASE_INK }}
+      >
         <p>
           <span className="count">15+</span>
           {lang === "id"
@@ -183,7 +207,7 @@ const TechMarquee = ({ lang = "en" }) => {
         </small>
       </MarqueeHead>
 
-      <Tracks>
+      <Tracks style={prefersReducedMotion ? undefined : { x: trackShiftX }}>
         <MarqueeRow
           items={myData.marquee.topRow}
           href="#projects"

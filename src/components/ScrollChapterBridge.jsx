@@ -1,181 +1,149 @@
 /* eslint-disable react/prop-types */
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import styled from "styled-components";
 import { pickLang } from "../utils/i18n";
+import { EASE_INK, SCROLL_SPRING } from "../utils/motion";
+import { DryBrushStroke } from "./InkSplashMarks";
 
 const OpenerHeader = styled.header`
   position: relative;
   width: 100%;
+  padding: clamp(20px, 4vh, 44px) 0 clamp(26px, 4.5vh, 48px);
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  gap: clamp(24px, 3.6vh, 36px);
 `;
 
-const TopRule = styled(motion.div)`
+const HandscrollDivider = styled.div`
   width: 100%;
-  height: 1px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+`;
+
+const BrushRuleWrap = styled(motion.div)`
+  flex: 1;
+  min-width: 48px;
   transform-origin: left center;
-  background: linear-gradient(
-    90deg,
-    rgba(var(--gold-rgb), 0.44),
-    rgba(var(--teal-rgb), 0.26) 38%,
-    var(--stroke) 74%,
-    transparent
-  );
-`;
-
-const BridgeBody = styled(motion.div)`
+  color: var(--text-strong);
   display: flex;
-  flex-direction: column;
-  gap: clamp(18px, 2.6vh, 28px);
-  padding: clamp(32px, 4.5vh, 52px) 0 clamp(20px, 3vh, 34px);
-`;
-
-const BridgeMeta = styled.div`
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px 20px;
-  flex-wrap: wrap;
-  font: 11px var(--mono);
-  letter-spacing: 0.12em;
+`;
+
+const SealChapterBox = styled(motion.div)`
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border: 2px solid var(--cinnabar);
+  outline: 1px solid rgba(var(--cinnabar-rgb), 0.36);
+  outline-offset: 2px;
+  background: var(--panel);
+  box-shadow: var(--hard-shadow-sm);
+  transform-origin: left center;
+  transform: rotate(-1.2deg);
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-`;
+  color: var(--cinnabar);
+  white-space: nowrap;
 
-const MetaLeft = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-`;
+  span.era {
+    color: var(--text-soft);
+    font-weight: 400;
+  }
 
-const ChapterKicker = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--lime);
-
-  i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--lime);
-    box-shadow: 0 0 8px rgba(var(--gold-rgb), 0.75);
+  @media (max-width: 520px) {
+    font-size: 9.5px;
+    padding: 4px 10px;
+    letter-spacing: 0.1em;
   }
 `;
 
-const MetaSlash = styled.span`
-  color: var(--dim);
-`;
-
-const EraText = styled.span`
-  color: var(--teal);
-`;
-
-const MetricText = styled.span`
-  color: var(--dim);
-`;
-
-const BridgeGrid = styled.div`
+const BridgeSpread = styled.div`
+  position: relative;
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.85fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.85fr);
   gap: clamp(20px, 3.6vw, 56px);
   align-items: end;
+  padding-bottom: clamp(22px, 3.4vh, 34px);
 
   @media (max-width: 860px) {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 16px;
+    align-items: start;
   }
 `;
 
-const TypoStack = styled.div`
+const BridgeDoubleRule = styled(motion.div)`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  transform-origin: left center;
+  background: var(--stroke-strong);
+  box-shadow: 0 3px 0 var(--night), 0 4px 0 var(--stroke);
+  pointer-events: none;
+`;
+
+const TitleBlock = styled(motion.div)`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: clamp(3px, 0.55vh, 8px);
+  text-align: left;
+  transform-origin: left bottom;
+  gap: 10px;
   min-width: 0;
 `;
 
-const PrefixLine = styled(motion.span)`
+const EyebrowTag = styled(motion.div)`
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-family: var(--sans);
-  font-weight: 400;
-  font-size: clamp(11px, 1vw, 14px);
-  line-height: 1.25;
-  letter-spacing: 0.22em;
+  justify-content: flex-start;
+  gap: 10px;
+  font: 700 10.5px var(--mono);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 
-  &::before {
-    content: "";
-    width: 18px;
-    height: 1px;
-    background: rgba(var(--teal-rgb), 0.7);
+  span.num {
+    color: var(--cinnabar);
   }
 `;
 
-const AccentRow = styled(motion.div)`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 2vw, 24px);
-`;
-
-const AccentWord = styled.span`
-  display: inline-block;
-  padding-left: 0.06em;
+const BigTitle = styled(motion.h2)`
   font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(34px, 4.2vw, 60px);
-  line-height: 0.96;
-  letter-spacing: -0.03em;
-  color: var(--lime);
-  text-shadow: var(--title-glow);
-`;
-
-const AccentRule = styled(motion.span)`
-  flex: 1;
-  max-width: clamp(80px, 14vw, 210px);
-  height: 1px;
-  margin-top: 0.18em;
-  transform-origin: left center;
-  background: linear-gradient(
-    90deg,
-    rgba(var(--gold-rgb), 0.75),
-    rgba(var(--teal-rgb), 0.2) 60%,
-    transparent
-  );
-
-  @media (max-width: 520px) {
-    max-width: 72px;
-  }
-`;
-
-const SuffixLine = styled(motion.span)`
-  padding-left: clamp(0px, 2.4vw, 38px);
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: clamp(22px, 2.7vw, 40px);
-  line-height: 1.06;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  font-size: clamp(36px, 4.8vw, 64px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
   color: var(--text-strong);
+  max-width: 18ch;
 
-  @media (max-width: 860px) {
-    padding-left: 0;
+  em {
+    font-style: italic;
+    font-weight: 700;
+    color: var(--cinnabar);
+    padding: 0 0.06em;
   }
 `;
 
-const AsideColumn = styled(motion.div)`
+const RightNotes = styled(motion.div)`
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  gap: 14px;
   text-align: right;
-  gap: 8px;
 
   @media (max-width: 860px) {
     align-items: flex-start;
@@ -183,126 +151,15 @@ const AsideColumn = styled(motion.div)`
   }
 `;
 
-const GhostChapter = styled.span`
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(44px, 4.8vw, 72px);
-  line-height: 0.84;
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--ghost-stroke);
-  user-select: none;
-
-  @media (max-width: 860px) {
-    display: none;
-  }
-`;
-
-const BridgeCaption = styled.p`
+const Caption = styled.p`
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-soft);
   max-width: 44ch;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.6;
 
   @media (max-width: 860px) {
     max-width: 58ch;
   }
-`;
-
-const ConnectorRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 4px 0 14px;
-`;
-
-const SpineAnchor = styled.div`
-  position: relative;
-  width: 18px;
-  height: clamp(36px, 4.5vh, 52px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  flex-shrink: 0;
-`;
-
-const SpineLine = styled(motion.span)`
-  width: 1.5px;
-  flex: 1;
-  transform-origin: top center;
-  background: linear-gradient(
-    180deg,
-    rgba(var(--gold-rgb), 0.72),
-    rgba(var(--teal-rgb), 0.85)
-  );
-`;
-
-const SpineNode = styled.span`
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--lime);
-  box-shadow: 0 0 8px rgba(var(--gold-rgb), 0.8);
-`;
-
-const ConnectorLabel = styled.span`
-  font: 10.5px var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--dim);
-`;
-
-const SectionHeading = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 18px;
-  margin-bottom: clamp(24px, 3.2vh, 36px);
-  flex-wrap: wrap;
-`;
-
-const HeadingLeft = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`;
-
-const SectionIndex = styled.span`
-  border-right: 1px solid var(--stroke-strong);
-  color: var(--lime);
-  font: 14px var(--mono);
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  padding-right: 12px;
-`;
-
-const Eyebrow = styled.div`
-  color: var(--muted);
-  font: 11px var(--mono);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-`;
-
-const Title = styled.h2`
-  color: var(--text-strong);
-  margin-top: 3px;
-  font: 400 22px var(--serif);
-`;
-
-const BottomHairline = styled(motion.div)`
-  width: 100%;
-  height: 1px;
-  transform-origin: left center;
-  background: linear-gradient(
-    90deg,
-    rgba(var(--gold-rgb), 0.4),
-    rgba(var(--teal-rgb), 0.24) 40%,
-    var(--stroke) 75%,
-    transparent
-  );
 `;
 
 const ScrollChapterBridge = ({
@@ -312,110 +169,168 @@ const ScrollChapterBridge = ({
   eyebrow,
   title,
   rightSlot,
+  revealed,
+  onReachCenter,
+  onResetReveal,
 }) => {
   const ref = useRef(null);
   const prefersReducedMotion = useReducedMotion();
+  const [localRevealed, setLocalRevealed] = useState(
+    Boolean(prefersReducedMotion || revealed)
+  );
+  const isRevealed = Boolean(prefersReducedMotion || revealed || localRevealed);
 
-  const { scrollYProgress } = useScroll({
+  const checkCenterArrival = useCallback(() => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const triggerTop = Math.max(96, window.innerHeight * 0.25);
+    const reachedBottom =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 48;
+
+    if (rect.top <= triggerTop || reachedBottom) {
+      setLocalRevealed(true);
+      onReachCenter?.();
+    } else if (rect.top > window.innerHeight * 0.96) {
+      setLocalRevealed(false);
+      onResetReveal?.();
+    }
+  }, [onReachCenter, onResetReveal]);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setLocalRevealed(true);
+      onReachCenter?.();
+      return undefined;
+    }
+
+    let frameId = 0;
+    const scheduleCheck = () => {
+      if (!frameId) {
+        frameId = window.requestAnimationFrame(() => {
+          frameId = 0;
+          checkCenterArrival();
+        });
+      }
+    };
+
+    checkCenterArrival();
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
+    window.addEventListener("resize", scheduleCheck, { passive: true });
+    return () => {
+      if (frameId) window.cancelAnimationFrame(frameId);
+      window.removeEventListener("scroll", scheduleCheck);
+      window.removeEventListener("resize", scheduleCheck);
+    };
+  }, [checkCenterArrival, prefersReducedMotion, onReachCenter]);
+
+  const { scrollYProgress: enterRaw } = useScroll({
     target: ref,
-    offset: ["start 92%", "end 36%"],
+    offset: ["start 94%", "start 32%"],
+  });
+  const { scrollYProgress: driftRaw } = useScroll({
+    target: ref,
+    offset: ["start 92%", "end 8%"],
   });
 
-  const ruleScale = useTransform(scrollYProgress, [0.02, 0.55], [0.08, 1]);
-  const accentRuleScale = useTransform(scrollYProgress, [0.12, 0.68], [0.15, 1]);
-  const contentOpacity = useTransform(scrollYProgress, [0.02, 0.34], [0.28, 1]);
-  const contentY = useTransform(scrollYProgress, [0.02, 0.45], [18, 0]);
-  const prefixX = useTransform(scrollYProgress, [0.06, 0.48], [-12, 0]);
-  const accentX = useTransform(scrollYProgress, [0.1, 0.54], [-18, 0]);
-  const suffixX = useTransform(scrollYProgress, [0.14, 0.58], [14, 0]);
-  const asideY = useTransform(scrollYProgress, [0.14, 0.58], [12, 0]);
-  const spineScale = useTransform(scrollYProgress, [0.22, 0.78], [0.1, 1]);
-  const bottomRuleScale = useTransform(scrollYProgress, [0.3, 0.9], [0.08, 1]);
+  const smoothEnter = useSpring(enterRaw, SCROLL_SPRING);
+  const smoothDrift = useSpring(driftRaw, SCROLL_SPRING);
 
-  const targetLabel = pickLang(bridge.targetLabel, lang);
-  const chapterNum = index || (targetLabel || "").split(" ")[0] || "";
+  const ruleScale = useTransform(smoothEnter, [0, 1], [0.04, 1]);
+  const sealScale = useTransform(smoothEnter, [0, 1], [1.18, 1]);
+  const sealOpacity = useTransform(smoothEnter, [0, 0.55], [0.22, 1]);
+  const sealRotate = useTransform(smoothDrift, [0, 1], [-3.2, 1.4]);
+
+  const eyebrowOpacity = useTransform(smoothEnter, [0, 0.65], [0.18, 1]);
+  const eyebrowY = useTransform(smoothEnter, [0, 1], [16, 0]);
+
+  const titleScale = useTransform(smoothEnter, [0, 1], [0.88, 1]);
+  const titleEnterY = useTransform(smoothEnter, [0, 1], [52, 0]);
+  const titleDriftY = useTransform(smoothDrift, [0, 1], [0, -8]);
+  const titleY = useTransform(
+    [titleEnterY, titleDriftY],
+    ([enterVal, driftVal]) => enterVal + driftVal
+  );
+  const titleOpacity = useTransform(smoothEnter, [0, 0.55], [0.18, 1]);
+  const titleClip = useTransform(
+    smoothEnter,
+    [0, 0.88],
+    ["inset(0 0 88% 0)", "inset(0 0 0% 0)"]
+  );
+
+  if (!bridge) return null;
 
   return (
-    <OpenerHeader ref={ref} aria-label={`${bridge.chapter} — ${title}`}>
-      <TopRule
-        aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { scaleX: ruleScale }}
-      />
-
-      <BridgeBody
-        style={
-          prefersReducedMotion
-            ? undefined
-            : { opacity: contentOpacity, y: contentY }
-        }
-      >
-        <BridgeMeta>
-          <MetaLeft>
-            <ChapterKicker>
-              <i aria-hidden="true" />
-              <span>{bridge.chapter}</span>
-            </ChapterKicker>
-            <MetaSlash aria-hidden="true">/</MetaSlash>
-            <EraText>{pickLang(bridge.era, lang)}</EraText>
-          </MetaLeft>
-          <MetricText>{pickLang(bridge.metric, lang)}</MetricText>
-        </BridgeMeta>
-
-        <BridgeGrid>
-          <TypoStack>
-            <PrefixLine style={prefersReducedMotion ? undefined : { x: prefixX }}>
-              {pickLang(bridge.titlePrefix, lang).trim()}
-            </PrefixLine>
-
-            <AccentRow style={prefersReducedMotion ? undefined : { x: accentX }}>
-              <AccentWord>{pickLang(bridge.titleAccent, lang)}</AccentWord>
-              <AccentRule
-                aria-hidden="true"
-                style={
-                  prefersReducedMotion ? undefined : { scaleX: accentRuleScale }
+    <OpenerHeader ref={ref}>
+      <HandscrollDivider>
+        <SealChapterBox
+          style={
+            prefersReducedMotion
+              ? undefined
+              : {
+                  scale: sealScale,
+                  opacity: sealOpacity,
+                  rotate: sealRotate,
                 }
-              />
-            </AccentRow>
+          }
+        >
+          <span>{bridge.chapter}</span>
+          <span aria-hidden="true">·</span>
+          <span className="era">{pickLang(bridge.era, lang)}</span>
+        </SealChapterBox>
+        <BrushRuleWrap
+          aria-hidden="true"
+          style={prefersReducedMotion ? undefined : { scaleX: ruleScale }}
+        >
+          <DryBrushStroke height={18} />
+        </BrushRuleWrap>
+      </HandscrollDivider>
 
-            <SuffixLine style={prefersReducedMotion ? undefined : { x: suffixX }}>
-              {pickLang(bridge.titleSuffix, lang).trim()}
-            </SuffixLine>
-          </TypoStack>
+      <BridgeSpread>
+        <TitleBlock
+          style={prefersReducedMotion ? undefined : { scale: titleScale }}
+        >
+          <EyebrowTag
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { opacity: eyebrowOpacity, y: eyebrowY }
+            }
+          >
+            <span className="num">[{index}]</span>
+            <span aria-hidden="true">/</span>
+            <span>{eyebrow || title}</span>
+          </EyebrowTag>
+          <BigTitle
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { y: titleY, opacity: titleOpacity, clipPath: titleClip }
+            }
+          >
+            {pickLang(bridge.titlePrefix, lang)}
+            <em>{pickLang(bridge.titleAccent, lang)}</em>
+            {pickLang(bridge.titleSuffix, lang)}
+          </BigTitle>
+        </TitleBlock>
 
-          <AsideColumn style={prefersReducedMotion ? undefined : { y: asideY }}>
-            {chapterNum ? (
-              <GhostChapter aria-hidden="true">{chapterNum}</GhostChapter>
-            ) : null}
-            <BridgeCaption>{pickLang(bridge.caption, lang)}</BridgeCaption>
-          </AsideColumn>
-        </BridgeGrid>
-      </BridgeBody>
-
-      <ConnectorRow aria-hidden="true">
-        <SpineAnchor>
-          <SpineLine
-            style={prefersReducedMotion ? undefined : { scaleY: spineScale }}
-          />
-          <SpineNode />
-        </SpineAnchor>
-        <ConnectorLabel>{targetLabel}</ConnectorLabel>
-      </ConnectorRow>
-
-      <SectionHeading>
-        <HeadingLeft>
-          <SectionIndex>{chapterNum}</SectionIndex>
-          <div>
-            <Eyebrow>{eyebrow}</Eyebrow>
-            <Title>{title}</Title>
-          </div>
-        </HeadingLeft>
-        {rightSlot}
-      </SectionHeading>
-
-      <BottomHairline
-        aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { scaleX: bottomRuleScale }}
-      />
+        <RightNotes
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          animate={
+            prefersReducedMotion || isRevealed
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: 18 }
+          }
+          transition={{ duration: 0.46, ease: EASE_INK }}
+        >
+          <Caption>{pickLang(bridge.caption, lang)}</Caption>
+          {rightSlot}
+        </RightNotes>
+        <BridgeDoubleRule
+          aria-hidden="true"
+          style={prefersReducedMotion ? undefined : { scaleX: ruleScale }}
+        />
+      </BridgeSpread>
     </OpenerHeader>
   );
 };
