@@ -180,7 +180,7 @@ html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
-  --theme-ease: 1s ease-in-out;
+  --theme-ease: 0.75s ease-in-out;
   transition:
     background-color var(--theme-ease),
     color var(--theme-ease),
