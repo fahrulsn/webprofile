@@ -200,6 +200,12 @@ const LangBtn = styled.button`
   }
 `;
 
+const ThemeIconSlot = styled(motion.span)`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+`;
+
 const ThemeToggle = styled.button`
   display: inline-flex;
   align-items: center;
@@ -421,7 +427,25 @@ const Navigation = ({
               aria-pressed={isLight}
               title={themeLabel}
             >
-              {isLight ? <MoonIcon /> : <SunIcon />}
+              <AnimatePresence mode="wait" initial={false}>
+                <ThemeIconSlot
+                  key={theme}
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { opacity: 0, rotate: -45, scale: 0.7 }
+                  }
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, rotate: 45, scale: 0.7 }
+                  }
+                  transition={{ duration: 0.2, ease: EASE_INK }}
+                >
+                  {isLight ? <MoonIcon /> : <SunIcon />}
+                </ThemeIconSlot>
+              </AnimatePresence>
               <span className="mode-lbl">{isLight ? "Paper" : "Ink"}</span>
             </ThemeToggle>
 

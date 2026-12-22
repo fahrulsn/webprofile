@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   motion,
   useReducedMotion,
@@ -233,9 +234,26 @@ const getInitialLang = () => {
   return "en";
 };
 
+const syncDocumentTheme = (nextTheme) => {
+  document.documentElement.dataset.theme = nextTheme;
+  const darkIcon = document.getElementById("dark-icon");
+  const lightIcon = document.getElementById("light-icon");
+  if (darkIcon && lightIcon) {
+    if (nextTheme === "dark") {
+      darkIcon.setAttribute("href", "img/logo-dark.png");
+      lightIcon.setAttribute("href", "");
+    } else {
+      lightIcon.setAttribute("href", "img/logo-light.png");
+      darkIcon.setAttribute("href", "");
+    }
+  }
+};
+
 function App() {
   const radialRef = useRef(null);
   const transitionTimersRef = useRef([]);
+  const themeFallbackTimerRef = useRef(0);
+  const activeThemeTransitionRef = useRef(null);
   const [activeSection, setActiveSection] = useState("top");
   const [theme, setTheme] = useState(getInitialTheme);
   const [lang, setLang] = useState(getInitialLang);
@@ -254,7 +272,17 @@ function App() {
     transitionTimersRef.current = [];
   }, []);
 
-  useEffect(() => () => clearTransitionTimers(), [clearTransitionTimers]);
+  useEffect(
+    () => () => {
+      clearTransitionTimers();
+      if (themeFallbackTimerRef.current) {
+        window.clearTimeout(themeFallbackTimerRef.current);
+      }
+      document.documentElement.classList.remove("theme-transitioning");
+      document.documentElement.classList.remove("theme-vt-snapshot");
+    },
+    [clearTransitionTimers]
+  );
 
   const navigateToChapter = useCallback(
     (targetId) => {
@@ -347,17 +375,101 @@ function App() {
     radialRef.current.style.setProperty("--y", `${ev.clientY}px`);
   };
 
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
+  const toggleTheme = useCallback(
+    (event) => {
+      const next = theme === "dark" ? "light" : "dark";
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {
         // Ignore storage write errors.
       }
-      return next;
-    });
-  };
+
+      const reducedMotionActive =
+        prefersReducedMotion ||
+        Boolean(
+          window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+        );
+
+      if (reducedMotionActive) {
+        syncDocumentTheme(next);
+        setTheme(next);
+        return;
+      }
+
+      const supportsViewTransition =
+        typeof document.startViewTransition === "function";
+
+      if (!supportsViewTransition) {
+        document.documentElement.classList.add("theme-transitioning");
+        if (themeFallbackTimerRef.current) {
+          window.clearTimeout(themeFallbackTimerRef.current);
+        }
+        themeFallbackTimerRef.current = window.setTimeout(() => {
+          document.documentElement.classList.remove("theme-transitioning");
+          themeFallbackTimerRef.current = 0;
+        }, 380);
+        syncDocumentTheme(next);
+        setTheme(next);
+        return;
+      }
+
+      let x = window.innerWidth - 40;
+      let y = 30;
+      if (event && typeof event.clientX === "number" && (event.clientX !== 0 || event.clientY !== 0)) {
+        x = event.clientX;
+        y = event.clientY;
+      } else if (event?.currentTarget?.getBoundingClientRect) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      }
+
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      activeThemeTransitionRef.current?.skipTransition?.();
+      document.documentElement.classList.add("theme-vt-snapshot");
+
+      const transition = document.startViewTransition(() => {
+        flushSync(() => {
+          syncDocumentTheme(next);
+          setTheme(next);
+        });
+      });
+
+      activeThemeTransitionRef.current = transition;
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 520,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {
+          // Ignore aborted/skipped view transitions.
+        });
+
+      transition.finished.finally(() => {
+        if (activeThemeTransitionRef.current === transition) {
+          activeThemeTransitionRef.current = null;
+          document.documentElement.classList.remove("theme-vt-snapshot");
+        }
+      });
+    },
+    [prefersReducedMotion, theme]
+  );
 
   const handleChangeLang = (nextLang) => {
     setLang(nextLang);
@@ -373,18 +485,7 @@ function App() {
   }, [lang]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    const darkIcon = document.getElementById("dark-icon");
-    const lightIcon = document.getElementById("light-icon");
-    if (darkIcon && lightIcon) {
-      if (theme === "dark") {
-        darkIcon.setAttribute("href", "img/logo-dark.png");
-        lightIcon.setAttribute("href", "");
-      } else {
-        lightIcon.setAttribute("href", "img/logo-light.png");
-        darkIcon.setAttribute("href", "");
-      }
-    }
+    syncDocumentTheme(theme);
   }, [theme]);
 
   useEffect(() => {
