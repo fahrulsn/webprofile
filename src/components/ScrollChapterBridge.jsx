@@ -183,7 +183,10 @@ const ScrollChapterBridge = ({
   const checkCenterArrival = useCallback(() => {
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const triggerTop = Math.max(96, window.innerHeight * 0.25);
+    const triggerTop = Math.min(
+      116,
+      Math.max(88, Math.round(window.innerHeight * 0.095))
+    );
     const reachedBottom =
       window.innerHeight + window.scrollY >=
       document.documentElement.scrollHeight - 48;

@@ -22,6 +22,7 @@ import ScrollStoryRail from "./components/ScrollStoryRail";
 import PlanetBackdrop from "./components/PlanetBackdrop";
 import ChapterFolio from "./components/ChapterFolio";
 import ChapterTransitionCurtain from "./components/ChapterTransitionCurtain";
+import InitialLoader from "./components/InitialLoader";
 
 const AppShell = styled.div`
   position: relative;
@@ -236,6 +237,9 @@ function App() {
   const [lang, setLang] = useState(getInitialLang);
   const [chapterTransition, setChapterTransition] = useState(null);
   const prefersReducedMotion = useReducedMotion();
+  const [heroReady, setHeroReady] = useState(() =>
+    Boolean(prefersReducedMotion)
+  );
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING);
   const gridY = useTransform(scrollYProgress, [0, 1], [0, -1600]);
@@ -255,9 +259,10 @@ function App() {
         if (targetChapter.id === "top") return 0;
         const el = document.getElementById(targetChapter.id);
         if (!el) return null;
+        const anchorEl = el.querySelector("header") || el;
         return Math.max(
           0,
-          Math.round(el.getBoundingClientRect().top + window.scrollY - 84)
+          Math.round(anchorEl.getBoundingClientRect().top + window.scrollY - 76)
         );
       };
 
@@ -437,10 +442,15 @@ function App() {
     };
   }, []);
 
+  const handleLoaderFinish = useCallback(() => {
+    setHeroReady(true);
+  }, []);
+
   const bridges = myData.storyBridges;
 
   return (
     <AppShell onPointerMove={handlePointerMove}>
+      <InitialLoader lang={lang} onFinish={handleLoaderFinish} />
       <GridLayer aria-hidden="true">
         <GridBg style={prefersReducedMotion ? undefined : { y: gridY }} />
       </GridLayer>
@@ -502,7 +512,11 @@ function App() {
       />
       <Workspace>
         <ChapterFolio chapter={CHAPTERS[0]} hasExit>
-          <HeroDesk lang={lang} onNavigateChapter={navigateToChapter} />
+          <HeroDesk
+            lang={lang}
+            ready={heroReady}
+            onNavigateChapter={navigateToChapter}
+          />
         </ChapterFolio>
 
         <ChapterFolio chapter={CHAPTERS[1]} prevChapter={CHAPTERS[0]}>

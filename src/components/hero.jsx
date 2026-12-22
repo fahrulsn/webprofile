@@ -362,9 +362,10 @@ const LedgerItem = styled(motion.a)`
   }
 `;
 
-const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
+const HeroDesk = ({ lang = "en", ready = true, onNavigateChapter }) => {
   const profile = myData.biodata[0];
   const prefersReducedMotion = useReducedMotion();
+  const isReady = Boolean(prefersReducedMotion || ready);
   const { scrollY } = useScroll();
   const smoothScrollY = useSpring(scrollY, SCROLL_SPRING);
 
@@ -408,7 +409,7 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
       <CanvasTop>
         <MastheadMetaRow
           initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
           transition={{ duration: 0.45, ease: EASE_INK }}
         >
           <PrologueLine>
@@ -427,7 +428,7 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
           <LeadRow style={prefersReducedMotion ? undefined : { x: leadX }}>
             <LineLead
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
               transition={{ duration: 0.52, delay: 0.06, ease: EASE_INK }}
             >
               {prefixText}
@@ -435,7 +436,7 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
             <LeadHairline
               aria-hidden="true"
               initial={prefersReducedMotion ? false : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
+              animate={isReady ? { scaleX: 1 } : { scaleX: 0 }}
               transition={{ duration: 0.6, delay: 0.14, ease: EASE_INK }}
             />
             <AnalogRubberStamp
@@ -445,7 +446,11 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
                   ? false
                   : { opacity: 0, scale: 1.32, rotate: -14 }
               }
-              animate={{ opacity: 1, scale: 1, rotate: -3.5 }}
+              animate={
+                isReady
+                  ? { opacity: 1, scale: 1, rotate: -3.5 }
+                  : { opacity: 0, scale: 1.32, rotate: -14 }
+              }
               transition={{ ...STAMP_SPRING, delay: 0.28 }}
               style={
                 prefersReducedMotion ? undefined : { rotate: stampRotate }
@@ -461,7 +466,7 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
           >
             <AccentDisplay
               initial={prefersReducedMotion ? false : { opacity: 0, y: 34 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 34 }}
               transition={{ duration: 0.62, delay: 0.14, ease: EASE_INK }}
             >
               {accentText}
@@ -469,7 +474,9 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
             {designText && (
               <SecondaryDisplay
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 34 }}
-                animate={{ opacity: 1, y: 0 }}
+                animate={
+                  isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 34 }
+                }
                 transition={{ duration: 0.62, delay: 0.22, ease: EASE_INK }}
               >
                 {designText}
@@ -480,7 +487,7 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
           <TailDisplayRow
             style={prefersReducedMotion ? undefined : { x: tailX }}
             initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
             transition={{ duration: 0.6, delay: 0.28, ease: EASE_INK }}
           >
             <TailOrnament aria-hidden="true">
@@ -501,7 +508,11 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
               ? false
               : { clipPath: "inset(0 100% 0 0)", opacity: 0.3 }
           }
-          animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
+          animate={
+            isReady
+              ? { clipPath: "inset(0 0% 0 0)", opacity: 1 }
+              : { clipPath: "inset(0 100% 0 0)", opacity: 0.3 }
+          }
           transition={{ duration: 0.72, delay: 0.36, ease: EASE_INK }}
           style={prefersReducedMotion ? undefined : { scaleX: brushScale }}
         >
@@ -511,7 +522,7 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
 
       <ColophonFooter
         initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
+        animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
         transition={{ duration: 0.58, delay: 0.42, ease: EASE_INK }}
         style={prefersReducedMotion ? undefined : { y: footerY }}
       >
@@ -552,7 +563,7 @@ const HeroDesk = ({ lang = "en", onNavigateChapter }) => {
               href={card.href}
               onClick={(e) => handleChapterClick(e, card.href)}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
+              animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
               transition={{
                 duration: 0.48,
                 delay: 0.48 + idx * 0.07,
