@@ -99,6 +99,7 @@ const BrandText = styled.div`
   align-items: baseline;
   gap: 14px;
   min-width: 0;
+  overflow: hidden;
 
   strong {
     font-family: var(--serif);
@@ -109,8 +110,13 @@ const BrandText = styled.div`
     white-space: nowrap;
 
     @media (max-width: 480px) {
-      font-size: 14.5px;
+      font-size: 14px;
       letter-spacing: 0.03em;
+    }
+
+    @media (max-width: 380px) {
+      font-size: 13px;
+      letter-spacing: 0.02em;
     }
   }
 
@@ -121,7 +127,7 @@ const BrandText = styled.div`
     text-transform: uppercase;
     white-space: nowrap;
 
-    @media (max-width: 760px) {
+    @media (max-width: 1199px) {
       display: none;
     }
   }
@@ -172,10 +178,6 @@ const LangSwitch = styled.div`
   border: 1px solid var(--stroke-strong);
   background: var(--panel);
   box-shadow: var(--hard-shadow-sm);
-
-  @media (max-width: 480px) {
-    display: none;
-  }
 `;
 
 const LangBtn = styled.button`
@@ -190,6 +192,11 @@ const LangBtn = styled.button`
 
   &:hover {
     color: ${({ $active }) => ($active ? "var(--night)" : "var(--text-strong)")};
+  }
+
+  @media (max-width: 480px) {
+    padding: 4px 7px;
+    font-size: 10px;
   }
 `;
 
@@ -220,6 +227,11 @@ const ThemeToggle = styled.button`
       display: none;
     }
   }
+
+  @media (max-width: 480px) {
+    height: 27px;
+    padding: 0 8px;
+  }
 `;
 
 const ResumeButton = styled.a`
@@ -244,109 +256,16 @@ const ResumeButton = styled.a`
     color: var(--accent-ink);
   }
 
-  @media (max-width: 1119px) {
-    display: none;
+  @media (max-width: 520px) {
+    height: 27px;
+    padding: 0 8px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+
+    span.resume-word {
+      display: none;
+    }
   }
-`;
-
-const MobileToggle = styled.button`
-  display: none;
-  align-items: center;
-  gap: 7px;
-  height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--stroke-strong);
-  background: var(--surface-subtle);
-  font: 500 10.5px var(--mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-strong);
-  cursor: pointer;
-
-  @media (max-width: 1119px) {
-    display: inline-flex;
-  }
-`;
-
-const MobileDrawer = styled(motion.div)`
-  display: none;
-  border-top: 1px solid var(--stroke);
-  background: var(--panel);
-
-  @media (max-width: 1119px) {
-    display: block;
-  }
-`;
-
-const MobileInner = styled.div`
-  width: min(1240px, 90vw);
-  margin: 0 auto;
-  padding: 14px 0 18px;
-  display: grid;
-  gap: 6px;
-
-  @media (max-width: 700px) {
-    width: 92vw;
-  }
-`;
-
-const MobileMetaRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 10px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--stroke);
-  font: 10.5px var(--mono);
-  letter-spacing: 0.1em;
-  color: var(--muted);
-`;
-
-const MobileLangRow = styled.div`
-  display: none;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 0 10px;
-  border-bottom: 1px solid var(--stroke);
-  font: 10.5px var(--mono);
-  color: var(--muted);
-
-  @media (max-width: 480px) {
-    display: flex;
-  }
-`;
-
-const MobileNavLink = styled.a`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-left: 2px solid
-    ${({ $active }) => ($active ? "var(--cinnabar)" : "transparent")};
-  background: ${({ $active }) =>
-    $active ? "rgba(var(--cinnabar-rgb), 0.1)" : "transparent"};
-  font: 12px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: ${({ $active }) => ($active ? "var(--text-strong)" : "var(--muted)")};
-
-  span.idx {
-    color: var(--cinnabar);
-    margin-right: 10px;
-  }
-`;
-
-const MobileResumeButton = styled.a`
-  margin-top: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 14px;
-  background: var(--cinnabar);
-  color: var(--accent-ink);
-  font: 600 11.5px var(--mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 `;
 
 const formatWibClock = () => {
@@ -385,20 +304,6 @@ const MoonIcon = () => (
   </svg>
 );
 
-const MenuIcon = ({ open }) => (
-  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    {open ? (
-      <path
-        d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-    ) : (
-      <path d="M2 5h12M2 11h12" stroke="currentColor" strokeWidth="1.6" />
-    )}
-  </svg>
-);
-
 const Navigation = ({
   activeSection = "top",
   theme = "dark",
@@ -408,7 +313,6 @@ const Navigation = ({
   onNavigateChapter,
 }) => {
   const [clock, setClock] = useState(formatWibClock);
-  const [menuOpen, setMenuOpen] = useState(false);
   const profile = myData.biodata[0];
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
@@ -435,8 +339,7 @@ const Navigation = ({
   const activeChapter = getChapterById(activeSection);
   const activeChapterLabel = pickLang(activeChapter.navLabel, lang);
 
-  const handleChapterLink = (event, chapterId, closeDrawer = false) => {
-    if (closeDrawer) setMenuOpen(false);
+  const handleChapterLink = (event, chapterId) => {
     if (!onNavigateChapter) return;
     if (
       event.metaKey ||
@@ -526,84 +429,14 @@ const Navigation = ({
               href={profile.resumeUrl}
               target="_blank"
               rel="noreferrer"
+              aria-label="Resume PDF"
             >
-              Resume PDF ↗
+              <span>
+                <span className="resume-word">Resume </span>PDF ↗
+              </span>
             </ResumeButton>
-
-            <MobileToggle
-              type="button"
-              aria-expanded={menuOpen}
-              aria-label="Toggle navigation menu"
-              onClick={() => setMenuOpen((prev) => !prev)}
-            >
-              <MenuIcon open={menuOpen} />
-              <span>{menuOpen ? (lang === "id" ? "Tutup" : "Close") : "Index"}</span>
-            </MobileToggle>
           </RightCluster>
         </Bar>
-
-        <AnimatePresence>
-          {menuOpen ? (
-            <MobileDrawer
-              initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.16 }}
-            >
-              <MobileInner>
-                <MobileMetaRow>
-                  <span>{activeChapterLabel}</span>
-                  <span>{clock}</span>
-                </MobileMetaRow>
-
-                <MobileLangRow>
-                  <span>{lang === "id" ? "BAHASA" : "LANGUAGE"}</span>
-                  <div style={{ display: "inline-flex", border: "1px solid var(--stroke)" }}>
-                    {["en", "id"].map((code) => (
-                      <LangBtn
-                        key={code}
-                        type="button"
-                        $active={lang === code}
-                        aria-pressed={lang === code}
-                        onClick={() => onChangeLang?.(code)}
-                      >
-                        {code.toUpperCase()}
-                      </LangBtn>
-                    ))}
-                  </div>
-                </MobileLangRow>
-
-                {myData.navigation.map((item) => {
-                  const targetId = item.href.slice(1);
-                  const isActive = activeSection === targetId;
-                  return (
-                    <MobileNavLink
-                      key={item.href}
-                      href={item.href}
-                      $active={isActive}
-                      onClick={(e) => handleChapterLink(e, targetId, true)}
-                    >
-                      <span>
-                        <span className="idx">{item.index}</span>
-                        <span>{pickLang(item.label, lang)}</span>
-                      </span>
-                      <span aria-hidden="true">↗</span>
-                    </MobileNavLink>
-                  );
-                })}
-
-                <MobileResumeButton
-                  href={profile.resumeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Resume PDF ↗
-                </MobileResumeButton>
-              </MobileInner>
-            </MobileDrawer>
-          ) : null}
-        </AnimatePresence>
       </Header>
     </>
   );

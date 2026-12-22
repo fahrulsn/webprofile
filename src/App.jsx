@@ -102,9 +102,13 @@ const Workspace = styled.main`
     width: min(1220px, calc(100vw - 188px));
   }
 
+  @media (max-width: 1119px) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
   @media (max-width: 700px) {
     width: 92vw;
-    padding: 0;
+    padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px));
   }
 `;
 
