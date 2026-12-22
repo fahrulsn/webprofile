@@ -407,7 +407,7 @@ function App() {
         themeFallbackTimerRef.current = window.setTimeout(() => {
           document.documentElement.classList.remove("theme-transitioning");
           themeFallbackTimerRef.current = 0;
-        }, 380);
+        }, 1100);
         syncDocumentTheme(next);
         setTheme(next);
         return;
@@ -451,8 +451,8 @@ function App() {
               ],
             },
             {
-              duration: 520,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              duration: 1000,
+              easing: "ease-in-out",
               pseudoElement: "::view-transition-new(root)",
             }
           );

@@ -180,13 +180,14 @@ html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
+  --theme-ease: 1s ease-in-out;
   transition:
-    background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    fill 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    stroke 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    background-color var(--theme-ease),
+    color var(--theme-ease),
+    border-color var(--theme-ease),
+    box-shadow var(--theme-ease),
+    fill var(--theme-ease),
+    stroke var(--theme-ease) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
